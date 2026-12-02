@@ -1,1 +1,2228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pediatría — Seguimiento Infantil</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f1f3f6;
+      --text: #161b22;
+      --muted: #5b6575;
+      --border: #dfe4ec;
+      --primary: #1f4e78;
+      --primary-soft: #e8f0f8;
+      --accent: #0f766e;
+      --danger: #b91c1c;
+      --warning: #b45309;
+      --success: #15803d;
 
+      /* Colores de calendario */
+      --cat-review: #3b82f6;     /* Azul: Revisiones */
+      --cat-illness: #ef4444;    /* Rojo: Enfermedades */
+      --cat-med: #8b5cf6;        /* Morado: Medicamentos */
+      --cat-vaccine: #22c55e;    /* Verde: Vacunas */
+      --cat-other: #eab308;      /* Amarillo: Otros */
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+      padding-bottom: 48px;
+    }
+
+    /* Cabecera superior */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .sync-pill.online .sync-dot {
+      background: var(--success);
+    }
+
+    .sync-pill.local .sync-dot {
+      background: var(--warning);
+    }
+
+    .cal-icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .cal-icon-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .cal-icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    .cal-icon-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .cal-icon-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Navegación de 5 pestañas */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      transition: background 0.15s ease, color 0.15s ease;
+      line-height: 1.25;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Tarjetas y secciones */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    .field textarea {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #173d5e;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+    }
+
+    .actions-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Listas y elementos */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: #fcfcfd;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .item-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .item-notes {
+      font-size: 0.84rem;
+      margin-top: 4px;
+      white-space: pre-line;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .rec-box {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      border: 1px solid #c9ddf0;
+      font-size: 0.84rem;
+    }
+
+    .rec-label {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Calendario */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cal-month-label {
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .cal-weekdays,
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      position: relative;
+      min-height: 68px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 6px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+
+    .cal-day:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .cal-day.empty {
+      background: #f8fafc;
+      border-style: dashed;
+      cursor: default;
+      transform: none;
+    }
+
+    .cal-day.empty:hover {
+      border-color: var(--border);
+    }
+
+    .cal-day.selected {
+      outline: 2px solid var(--text);
+      outline-offset: -2px;
+    }
+
+    .cal-day-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: row;
+      z-index: 0;
+      opacity: 0.34;
+      pointer-events: none;
+    }
+
+    .cal-day-strip {
+      flex: 1 1 0;
+      height: 100%;
+    }
+
+    .cal-day-num {
+      position: relative;
+      z-index: 1;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 1px 6px;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+
+    .cal-day-dots {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .cal-mini-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+    }
+
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .cat-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .cat-tab.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    /* Auth / Firebase box */
+    .auth-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+    }
+
+    .auth-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .auth-inputs input {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+    }
+
+    .status-msg {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .status-msg.error {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .status-msg.ok {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .tabs-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .tabs-bar .tab-btn:last-child {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .app-shell {
+        padding: 10px;
+        padding-bottom: 40px;
+      }
+      .topbar {
+        padding: 10px 12px;
+      }
+      .brand-title {
+        font-size: 1rem;
+      }
+      .sync-pill span.sync-text {
+        display: none;
+      }
+      .cal-day {
+        min-height: 54px;
+        padding: 4px;
+      }
+      .cal-day-num {
+        font-size: 0.76rem;
+        padding: 0 4px;
+      }
+      .item-box {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title" id="headerChildName">Seguimiento Pediátrico</h1>
+        <div class="brand-sub" id="headerChildMeta">Perfil infantil</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="sync-pill local" id="syncStatusBadge" title="Estado de sincronización">
+          <span class="sync-dot"></span>
+          <span class="sync-text" id="syncStatusText">Local</span>
+        </div>
+        <button
+          type="button"
+          class="cal-icon-btn"
+          id="openCalendarBtn"
+          aria-label="Abrir calendario"
+          title="Calendario"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <rect x="7" y="14" width="3" height="3" rx="0.5"></rect>
+            <rect x="14" y="14" width="3" height="3" rx="0.5"></rect>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="auth-bar" id="authBar">
+      <div id="authSessionInfo">Sesión local activa · Conecta Firebase Auth y Firestore para sincronizar en la nube.</div>
+      <div class="auth-inputs" id="authControls">
+        <input type="email" id="authEmail" placeholder="Correo electrónico" autocomplete="email" />
+        <input type="password" id="authPassword" placeholder="Contraseña" autocomplete="current-password" />
+        <button type="button" class="btn btn-primary btn-sm" id="btnLogin">Entrar</button>
+        <button type="button" class="btn btn-sm" id="btnRegister">Crear cuenta</button>
+        <button type="button" class="btn btn-sm" id="btnLogout" style="display:none;">Salir</button>
+        <button type="button" class="btn btn-sm" id="btnToggleFirebaseCfg">Firebase</button>
+      </div>
+    </div>
+
+    <div class="card" id="firebaseConfigCard" style="display:none;">
+      <div class="section-title">Configuración Firebase (Auth + Firestore)</div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="firebaseConfigInput">Pega el objeto JSON o JS de configuración de tu proyecto Firebase</label>
+        <textarea id="firebaseConfigInput" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+      </div>
+      <div class="actions-inline">
+        <button type="button" class="btn btn-primary btn-sm" id="btnSaveFirebaseCfg">Guardar y conectar</button>
+        <button type="button" class="btn btn-sm" id="btnClearFirebaseCfg">Borrar configuración</button>
+      </div>
+      <div class="status-msg" id="firebaseCfgStatus"></div>
+    </div>
+
+    <nav class="tabs-bar" aria-label="Secciones principales">
+      <button type="button" class="tab-btn active" data-tab="perfil">Perfil</button>
+      <button type="button" class="tab-btn" data-tab="revisiones">Revisiones y Desarrollo</button>
+      <button type="button" class="tab-btn" data-tab="vacunas">Vacunas</button>
+      <button type="button" class="tab-btn" data-tab="medicamentos">Medicamentos y Salud</button>
+      <button type="button" class="tab-btn" data-tab="guia">Guía y Consejos</button>
+    </nav>
+
+    <main id="mainContent"></main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const STORAGE_KEY = "pediatria_app_state_v1";
+    const FB_CFG_KEY = "pediatria_firebase_config_v1";
+
+    const CATEGORY_META = {
+      review:  { label: "Revisiones",   color: "var(--cat-review)" },
+      illness: { label: "Enfermedades", color: "var(--cat-illness)" },
+      med:     { label: "Medicamentos", color: "var(--cat-med)" },
+      vaccine: { label: "Vacunas",      color: "var(--cat-vaccine)" },
+      other:   { label: "Otros",        color: "var(--cat-other)" }
+    };
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function nowTimeHM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function createDefaultState() {
+      const now = new Date();
+      return {
+        ui: {
+          activeTab: "perfil",
+          calendarOpen: false,
+          calYear: now.getFullYear(),
+          calMonth: now.getMonth(),
+          selectedDate: todayISO(),
+          calModalCategory: "review",
+          guideFilterAge: "all"
+        },
+        profile: {
+          name: "",
+          birthDate: "",
+          weightKg: 8.5,
+          heightCm: 70,
+          headCircumferenceCm: 43.5,
+          bloodType: "",
+          allergies: "",
+          pediatrician: "",
+          healthCenter: "",
+          notes: ""
+        },
+        periodicControls: [
+          { id: "pc-1", ageLabel: "Recién nacido (0-15 días)", detail: "Peso, talla, perímetro cefálico, cribados y lactancia." },
+          { id: "pc-2", ageLabel: "2, 4 y 6 meses", detail: "Control de crecimiento, alimentación y vacunación sistemática." },
+          { id: "pc-3", ageLabel: "12, 15 y 18 meses", detail: "Deambulación, lenguaje inicial, revisión dental y vacunas." },
+          { id: "pc-4", ageLabel: "2, 3 y 4 años", detail: "Control anual de peso/talla, visión, habla y hábitos." }
+        ],
+        milestones: [
+          { id: "ms-1", ageLabel: "2-4 meses", description: "Sostén cefálico, sonrisa social y seguimiento visual." },
+          { id: "ms-2", ageLabel: "6-9 meses", description: "Sedestación con/sin apoyo, volteo y balbuceo." },
+          { id: "ms-3", ageLabel: "12-18 meses", description: "Primeros pasos, pinza fina y palabras con sentido." },
+          { id: "ms-4", ageLabel: "24-36 meses", description: "Frases cortas, carrera/salto y control diurno progresivo." }
+        ],
+        percentiles: [],
+        reviews: [],
+        vaccines: [
+          { id: "vac-1", name: "Hepatitis B / Hexavalente (1.ª dosis)", dueAge: "2 meses", dateApplied: "", lot: "", notes: "" },
+          { id: "vac-2", name: "Neumococo / Meningococo B (1.ª dosis)", dueAge: "2 meses", dateApplied: "", lot: "", notes: "" },
+          { id: "vac-3", name: "Hexavalente / Neumococo (2.ª dosis)", dueAge: "4 meses", dateApplied: "", lot: "", notes: "" },
+          { id: "vac-4", name: "Hexavalente / Meningococo B (refuerzo)", dueAge: "11 meses", dateApplied: "", lot: "", notes: "" },
+          { id: "vac-5", name: "Triple vírica / Varicela (1.ª dosis)", dueAge: "12 meses", dateApplied: "", lot: "", notes: "" }
+        ],
+        medCatalog: [
+          {
+            id: "medcat-1",
+            name: "Paracetamol jarabe",
+            mgPerKgMin: 10,
+            mgPerKgMax: 15,
+            mgPerMl: 20,
+            intervalHours: 6
+          },
+          {
+            id: "medcat-2",
+            name: "Ibuprofeno suspensión",
+            mgPerKgMin: 7,
+            mgPerKgMax: 10,
+            mgPerMl: 20,
+            intervalHours: 8
+          }
+        ],
+        medLogs: [],
+        illnesses: [],
+        calendarEvents: [],
+        foodGuide: [
+          { id: "fg-1", ageRange: "6 meses", food: "Verdura, fruta, cereales, aceite de oliva virgen extra y carnes/aves/pescado bien cocinados.", notes: "Textura adaptada; evitar sal y azúcares." },
+          { id: "fg-2", ageRange: "6-12 meses", food: "Legumbres trituradas o chafadas, huevo bien cuajado y lácteos naturales sin azúcar.", notes: "Evitar miel antes de 12 meses y frutos secos enteros." },
+          { id: "fg-3", ageRange: "> 12 meses", food: "Incorporación progresiva a la mesa familiar, leche entera y frutos secos molidos o en crema.", notes: "Vigilar atragantamientos en alimentos duros o redondos." }
+        ],
+        consultationNotes: [],
+        generalTips: [
+          { id: "gt-1", title: "Control de fiebre y síntomas", text: "Registrar hora exacta de temperatura y de cualquier toma para mantener un control claro." },
+          { id: "gt-2", title: "Hidratación en procesos leves", text: "Ofrecer tomas frecuentes de agua, leche materna o fórmula según edad y tolerancia." }
+        ]
+      };
+    }
+
+    function loadLocalState() {
+      const fallback = createDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return {
+          ...fallback,
+          ...parsed,
+          ui: { ...fallback.ui, ...(parsed.ui || {}) },
+          profile: { ...fallback.profile, ...(parsed.profile || {}) }
+        };
+      } catch {
+        return fallback;
+      }
+    }
+
+    let state = loadLocalState();
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let currentUser = null;
+    let syncTimer = null;
+
+    function persistLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error("Error guardando en localStorage:", e);
+      }
+    }
+
+    function setSyncBadge(mode, text) {
+      const badge = document.getElementById("syncStatusBadge");
+      const label = document.getElementById("syncStatusText");
+      badge.classList.remove("online", "local");
+      badge.classList.add(mode);
+      label.textContent = text;
+    }
+
+    async function pushCloudState() {
+      if (!fbDb || !currentUser) return;
+      try {
+        setSyncBadge("online", "Guardando...");
+        const ref = doc(fbDb, "users", currentUser.uid, "pediatria", "state");
+        await setDoc(ref, {
+          state,
+          updatedAt: new Date().toISOString()
+        }, { merge: false });
+        setSyncBadge("online", "Nube");
+      } catch (e) {
+        console.error("Error sincronizando con Firestore:", e);
+        setSyncBadge("local", "Error nube");
+      }
+    }
+
+    function saveState() {
+      persistLocal();
+      updateHeader();
+      if (fbDb && currentUser) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(pushCloudState, 300);
+      }
+    }
+
+    function parseFirebaseConfig(rawText) {
+      if (!rawText || !rawText.trim()) return null;
+      const trimmed = rawText.trim();
+      try {
+        return JSON.parse(trimmed);
+      } catch {
+        const match = trimmed.match(/\{[\s\S]*\}/);
+        if (!match) return null;
+        const normalized = match[0]
+          .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
+          .replace(/'/g, '"')
+          .replace(/,\s*([}\]])/g, "$1");
+        return JSON.parse(normalized);
+      }
+    }
+
+    async function initFirebaseIfConfigured() {
+      const rawCfg = localStorage.getItem(FB_CFG_KEY);
+      const statusEl = document.getElementById("firebaseCfgStatus");
+      if (!rawCfg) {
+        setSyncBadge("local", "Local");
+        return;
+      }
+      try {
+        const cfg = parseFirebaseConfig(rawCfg);
+        if (!cfg || !cfg.apiKey || !cfg.projectId) {
+          throw new Error("Configuración incompleta.");
+        }
+        fbApp = initializeApp(cfg);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+
+        onAuthStateChanged(fbAuth, async (user) => {
+          currentUser = user;
+          const infoEl = document.getElementById("authSessionInfo");
+          const btnLogin = document.getElementById("btnLogin");
+          const btnRegister = document.getElementById("btnRegister");
+          const btnLogout = document.getElementById("btnLogout");
+
+          if (user) {
+            infoEl.textContent = `Sesión iniciada: ${user.email}`;
+            btnLogin.style.display = "none";
+            btnRegister.style.display = "none";
+            btnLogout.style.display = "inline-flex";
+            setSyncBadge("online", "Nube");
+
+            try {
+              const ref = doc(fbDb, "users", user.uid, "pediatria", "state");
+              const snap = await getDoc(ref);
+              if (snap.exists() && snap.data()?.state) {
+                const base = createDefaultState();
+                const cloud = snap.data().state;
+                state = {
+                  ...base,
+                  ...cloud,
+                  ui: { ...base.ui, ...(cloud.ui || {}) },
+                  profile: { ...base.profile, ...(cloud.profile || {}) }
+                };
+                persistLocal();
+                render();
+              } else {
+                await pushCloudState();
+              }
+            } catch (err) {
+              console.error("Error cargando datos de usuario:", err);
+              setSyncBadge("local", "Error lectura");
+            }
+          } else {
+            infoEl.textContent = "Sin sesión activa en Firebase. Inicia sesión para sincronizar con tu cuenta.";
+            btnLogin.style.display = "inline-flex";
+            btnRegister.style.display = "inline-flex";
+            btnLogout.style.display = "none";
+            setSyncBadge("local", "Local");
+          }
+        });
+
+        if (statusEl) {
+          statusEl.textContent = "Firebase conectado.";
+          statusEl.className = "status-msg ok";
+        }
+      } catch (err) {
+        console.error("Error configurando Firebase:", err);
+        setSyncBadge("local", "Config inválida");
+        if (statusEl) {
+          statusEl.textContent = `Error de configuración: ${err.message}`;
+          statusEl.className = "status-msg error";
+        }
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function calcAgeText(birthDateStr) {
+      if (!birthDateStr) return "Edad sin indicar";
+      const birth = new Date(`${birthDateStr}T00:00:00`);
+      const now = new Date();
+      if (Number.isNaN(birth.getTime()) || birth > now) return "Fecha no válida";
+
+      let years = now.getFullYear() - birth.getFullYear();
+      let months = now.getMonth() - birth.getMonth();
+      let days = now.getDate() - birth.getDate();
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        days += prevMonthDays;
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      if (years > 0) {
+        return `${years} ${years === 1 ? "año" : "años"}${months > 0 ? ` y ${months} ${months === 1 ? "mes" : "meses"}` : ""}`;
+      }
+      if (months > 0) {
+        return `${months} ${months === 1 ? "mes" : "meses"}${days > 0 ? ` y ${days} d` : ""}`;
+      }
+      return `${days} ${days === 1 ? "día" : "días"}`;
+    }
+
+    function formatRecommendedDose(med, weightKg) {
+      const w = Number(weightKg) || 0;
+      const minMg = Number(med.mgPerKgMin) || 0;
+      const maxMg = Number(med.mgPerKgMax) || minMg;
+      const conc = Number(med.mgPerMl) || 1;
+      const interval = Number(med.intervalHours) || 0;
+
+      const recMinMg = +(w * minMg).toFixed(1);
+      const recMaxMg = +(w * maxMg).toFixed(1);
+      const recMinMl = +(recMinMg / conc).toFixed(2);
+      const recMaxMl = +(recMaxMg / conc).toFixed(2);
+
+      const mgText = recMinMg === recMaxMg ? `${recMinMg} mg` : `${recMinMg}–${recMaxMg} mg`;
+      const mlText = recMinMl === recMaxMl ? `${recMinMl} ml` : `${recMinMl}–${recMaxMl} ml`;
+      const pautaText = minMg === maxMg ? `${minMg} mg/kg` : `${minMg}–${maxMg} mg/kg`;
+      const freqText = interval > 0 ? ` · Cada ${interval} h` : "";
+
+      return {
+        summary: `Dosis recomendada para peso (${w || 0} kg): ${mgText} (${mlText})`,
+        detail: `Pauta recomendada: ${pautaText} · Concentración: ${conc} mg/ml${freqText}`
+      };
+    }
+
+    function getLastDoseInfo(medName) {
+      const matching = state.medLogs
+        .filter((l) => l.medName.toLowerCase() === String(medName || "").toLowerCase())
+        .sort((a, b) => `${b.date}T${b.time || "00:00"}`.localeCompare(`${a.date}T${a.time || "00:00"}`));
+
+      if (!matching.length) return null;
+      const last = matching[0];
+      const cat = state.medCatalog.find((m) => m.name.toLowerCase() === String(medName || "").toLowerCase());
+      const intervalHours = Number(last.intervalHours || cat?.intervalHours || 0);
+
+      let nextTimeText = "";
+      if (intervalHours > 0 && last.date && last.time) {
+        const dt = new Date(`${last.date}T${last.time}:00`);
+        if (!Number.isNaN(dt.getTime())) {
+          dt.setHours(dt.getHours() + intervalHours);
+          const nextDate = dt.toISOString().slice(0, 10);
+          const nextHm = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+          nextTimeText = ` · Próxima orientativa: ${nextDate} ${nextHm}`;
+        }
+      }
+
+      return {
+        lastText: `Última toma: ${last.date} ${last.time || ""} (${last.dose || ""})${nextTimeText}`
+      };
+    }
+
+    function getEventsForDate(dateStr) {
+      const items = [];
+
+      state.reviews.forEach((r) => {
+        if (r.date === dateStr) {
+          items.push({ category: "review", title: r.title || "Revisión pediátrica", meta: r.notes || "", source: "review", id: r.id });
+        }
+      });
+
+      state.illnesses.forEach((ill) => {
+        const start = ill.date;
+        const end = ill.endDate || ill.date;
+        if (start && dateStr >= start && dateStr <= end) {
+          items.push({ category: "illness", title: ill.name || "Episodio", meta: ill.symptoms || "", source: "illness", id: ill.id });
+        }
+      });
+
+      state.medLogs.forEach((m) => {
+        if (m.date === dateStr) {
+          const interval = Number(m.intervalHours || 0);
+          items.push({
+            category: "med",
+            title: `${m.medName}${m.dose ? ` (${m.dose})` : ""}`,
+            meta: `${m.time || ""}${interval > 0 ? ` · Cada ${interval} h` : ""}`,
+            source: "medLog",
+            id: m.id
+          });
+
+          if (interval > 0 && interval <= 24 && m.time) {
+            const [hh, mm] = m.time.split(":").map(Number);
+            if (!Number.isNaN(hh) && !Number.isNaN(mm)) {
+              for (let nextH = hh + interval; nextH < 24; nextH += interval) {
+                const hm = `${String(nextH).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+                items.push({
+                  category: "med",
+                  title: `${m.medName} (pauta cada ${interval} h)`,
+                  meta: `${hm}`,
+                  source: "medLog",
+                  id: m.id
+                });
+              }
+            }
+          }
+        }
+      });
+
+      state.vaccines.forEach((v) => {
+        if (v.dateApplied === dateStr) {
+          items.push({ category: "vaccine", title: v.name, meta: v.lot ? `Lote: ${v.lot}` : "", source: "vaccine", id: v.id });
+        }
+      });
+
+      state.calendarEvents.forEach((ev) => {
+        if (ev.date === dateStr) {
+          const cat = CATEGORY_META[ev.category] ? ev.category : "other";
+          const freqTxt = cat === "med" && ev.intervalHours ? ` · Cada ${ev.intervalHours} h` : "";
+          items.push({
+            category: cat,
+            title: ev.title,
+            meta: `${ev.time || ""}${freqTxt}${ev.notes ? ` · ${ev.notes}` : ""}`,
+            source: "calEvent",
+            id: ev.id
+          });
+        }
+      });
+
+      return items;
+    }
+
+    function updateHeader() {
+      const nameEl = document.getElementById("headerChildName");
+      const metaEl = document.getElementById("headerChildMeta");
+      const calBtn = document.getElementById("openCalendarBtn");
+
+      const childName = state.profile.name?.trim() || "Seguimiento Pediátrico";
+      nameEl.textContent = childName;
+
+      const ageStr = calcAgeText(state.profile.birthDate);
+      const weightStr = state.profile.weightKg ? `${state.profile.weightKg} kg` : "Peso sin indicar";
+      metaEl.textContent = `${ageStr} · ${weightStr}`;
+
+      calBtn.classList.toggle("active", Boolean(state.ui.calendarOpen));
+    }
+
+    function renderCalendarView() {
+      const year = state.ui.calYear;
+      const month = state.ui.calMonth;
+      const selectedDate = state.ui.selectedDate || todayISO();
+      const modalCat = CATEGORY_META[state.ui.calModalCategory] ? state.ui.calModalCategory : "review";
+
+      const monthDate = new Date(year, month, 1);
+      const monthLabel = monthDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+
+      const firstWeekday = (monthDate.getDay() + 6) % 7; // Lunes = 0
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let cellsHtml = "";
+      for (let i = 0; i < firstWeekday; i++) {
+        cellsHtml += `<div class="cal-day empty" aria-hidden="true"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const dayItems = getEventsForDate(dateStr);
+        const categories = [];
+        dayItems.forEach((it) => {
+          if (!categories.includes(it.category)) categories.push(it.category);
+        });
+
+        const stripsHtml = categories
+          .map((cat) => `<div class="cal-day-strip" style="background:${CATEGORY_META[cat].color};"></div>`)
+          .join("");
+
+        const dotsHtml = categories
+          .map((cat) => `<span class="cal-mini-dot" style="background:${CATEGORY_META[cat].color};"></span>`)
+          .join("");
+
+        const isSelected = dateStr === selectedDate ? "selected" : "";
+
+        cellsHtml += `
+          <button type="button" class="cal-day ${isSelected}" data-cal-date="${dateStr}">
+            <div class="cal-day-bg">${stripsHtml}</div>
+            <span class="cal-day-num">${day}</span>
+            <div class="cal-day-dots">${dotsHtml}</div>
+          </button>
+        `;
+      }
+
+      const dayEvents = getEventsForDate(selectedDate);
+      const dayEventsHtml = dayEvents.length
+        ? dayEvents
+            .map((ev) => {
+              const meta = CATEGORY_META[ev.category] || CATEGORY_META.other;
+              const delBtn = ev.source === "calEvent"
+                ? `<button type="button" class="btn btn-danger btn-sm" data-del-calevent="${ev.id}">Eliminar</button>`
+                : "";
+              return `
+                <div class="item-box">
+                  <div class="item-main">
+                    <div class="item-title">
+                      <span class="swatch" style="background:${meta.color};vertical-align:middle;margin-right:6px;"></span>
+                      ${escapeHtml(ev.title)}
+                    </div>
+                    ${ev.meta ? `<div class="item-meta">${escapeHtml(ev.meta)}</div>` : ""}
+                  </div>
+                  ${delBtn}
+                </div>
+              `;
+            })
+            .join("")
+        : `<div class="item-meta">Sin registros en esta fecha.</div>`;
+
+      const catTabsHtml = Object.entries(CATEGORY_META)
+        .map(([key, cfg]) => `
+          <button type="button" class="cat-tab ${modalCat === key ? "active" : ""}" data-cal-cat="${key}">
+            <span class="swatch" style="background:${cfg.color};vertical-align:middle;margin-right:4px;"></span>
+            ${cfg.label}
+          </button>
+        `)
+        .join("");
+
+      const medIntervalField = modalCat === "med"
+        ? `
+          <div class="field">
+            <label for="calEventInterval">Repetir cada (horas)</label>
+            <input type="number" id="calEventInterval" min="1" max="48" step="1" value="6" />
+          </div>
+        `
+        : "";
+
+      return `
+        <section class="card">
+          <div class="cal-header">
+            <button type="button" class="btn btn-sm" id="calPrevMonth">Anterior</button>
+            <div class="cal-month-label">${escapeHtml(monthLabel)}</div>
+            <button type="button" class="btn btn-sm" id="calNextMonth">Siguiente</button>
+          </div>
+
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:var(--cat-review)"></span>Revisiones</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--cat-illness)"></span>Enfermedades</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--cat-med)"></span>Medicamentos</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--cat-vaccine)"></span>Vacunas</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--cat-other)"></span>Otros</span>
+          </div>
+
+          <div class="cal-weekdays">
+            <div class="cal-weekday">L</div>
+            <div class="cal-weekday">M</div>
+            <div class="cal-weekday">X</div>
+            <div class="cal-weekday">J</div>
+            <div class="cal-weekday">V</div>
+            <div class="cal-weekday">S</div>
+            <div class="cal-weekday">D</div>
+          </div>
+          <div class="cal-grid" style="margin-top:6px;">${cellsHtml}</div>
+        </section>
+
+        <section class="card">
+          <div class="section-title">
+            <span>Día seleccionado: ${escapeHtml(selectedDate)}</span>
+          </div>
+
+          <div class="cat-tabs">${catTabsHtml}</div>
+
+          <form id="calQuickAddForm">
+            <div class="form-row">
+              <div class="field">
+                <label for="calEventTitle">Descripción / nombre</label>
+                <input type="text" id="calEventTitle" required placeholder="Ej. Pediatra, Paracetamol, Fiebre, Nota..." />
+              </div>
+              <div class="field">
+                <label for="calEventTime">Hora</label>
+                <input type="time" id="calEventTime" value="${nowTimeHM()}" />
+              </div>
+              ${medIntervalField}
+              <div class="field">
+                <label for="calEventNotes">Notas</label>
+                <input type="text" id="calEventNotes" placeholder="Opcional" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Añadir al día</button>
+          </form>
+
+          <div class="list-stack" style="margin-top:14px;">${dayEventsHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderPerfilTab() {
+      const p = state.profile;
+      return `
+        <section class="card">
+          <div class="section-title">Datos del bebé / niño</div>
+          <form id="profileForm">
+            <div class="form-row">
+              <div class="field">
+                <label for="profName">Nombre</label>
+                <input type="text" id="profName" value="${escapeHtml(p.name)}" placeholder="Nombre" />
+              </div>
+              <div class="field">
+                <label for="profBirth">Fecha de nacimiento</label>
+                <input type="date" id="profBirth" value="${escapeHtml(p.birthDate)}" />
+              </div>
+              <div class="field">
+                <label for="profWeight">Peso actual (kg)</label>
+                <input type="number" id="profWeight" step="0.01" min="0" value="${escapeHtml(p.weightKg)}" />
+              </div>
+              <div class="field">
+                <label for="profHeight">Talla (cm)</label>
+                <input type="number" id="profHeight" step="0.1" min="0" value="${escapeHtml(p.heightCm)}" />
+              </div>
+              <div class="field">
+                <label for="profHead">Perímetro cefálico (cm)</label>
+                <input type="number" id="profHead" step="0.1" min="0" value="${escapeHtml(p.headCircumferenceCm)}" />
+              </div>
+              <div class="field">
+                <label for="profBlood">Grupo sanguíneo</label>
+                <input type="text" id="profBlood" value="${escapeHtml(p.bloodType)}" placeholder="Ej. A+" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="profAllergies">Alergias / intolerancias</label>
+                <input type="text" id="profAllergies" value="${escapeHtml(p.allergies)}" placeholder="Ninguna conocida" />
+              </div>
+              <div class="field">
+                <label for="profPediatrician">Pediatra</label>
+                <input type="text" id="profPediatrician" value="${escapeHtml(p.pediatrician)}" />
+              </div>
+              <div class="field">
+                <label for="profCenter">Centro de salud</label>
+                <input type="text" id="profCenter" value="${escapeHtml(p.healthCenter)}" />
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:12px;">
+              <label for="profNotes">Notas generales</label>
+              <textarea id="profNotes">${escapeHtml(p.notes)}</textarea>
+            </div>
+
+            <div class="actions-inline">
+              <button type="submit" class="btn btn-primary">Guardar perfil</button>
+              <button type="button" class="btn" id="btnExportJson">Exportar JSON</button>
+              <label class="btn" style="margin:0;">
+                Importar JSON
+                <input type="file" id="inputImportJson" accept="application/json" style="display:none;" />
+              </label>
+            </div>
+          </form>
+        </section>
+      `;
+    }
+
+    function renderRevisionesTab() {
+      const periodicHtml = state.periodicControls
+        .map((c) => `
+          <div class="item-box">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(c.ageLabel)}</div>
+              <div class="item-meta">${escapeHtml(c.detail)}</div>
+            </div>
+          </div>
+        `)
+        .join("");
+
+      const milestonesHtml = state.milestones
+        .map((m) => `
+          <div class="item-box">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(m.ageLabel)}</div>
+              <div class="item-meta">${escapeHtml(m.description)}</div>
+            </div>
+          </div>
+        `)
+        .join("");
+
+      const percentilesHtml = state.percentiles.length
+        ? state.percentiles
+            .map((pt) => `
+              <div class="item-box">
+                <div class="item-main">
+                  <div class="item-title">${escapeHtml(pt.date)} · ${escapeHtml(pt.weightKg || "-")} kg · ${escapeHtml(pt.heightCm || "-")} cm · PC ${escapeHtml(pt.headCm || "-")} cm</div>
+                  <div class="item-meta">Percentiles — Peso: ${escapeHtml(pt.pWeight || "-")} · Talla: ${escapeHtml(pt.pHeight || "-")} · PC: ${escapeHtml(pt.pHead || "-")}</div>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" data-del-percentile="${pt.id}">Eliminar</button>
+              </div>
+            `)
+            .join("")
+        : `<div class="item-meta">Sin registros de percentiles.</div>`;
+
+      const reviewsHtml = state.reviews.length
+        ? state.reviews
+            .map((r) => `
+              <div class="item-box">
+                <div class="item-main">
+                  <div class="item-title">${escapeHtml(r.date)} · ${escapeHtml(r.title)}</div>
+                  ${r.notes ? `<div class="item-notes">${escapeHtml(r.notes)}</div>` : ""}
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" data-del-review="${r.id}">Eliminar</button>
+              </div>
+            `)
+            .join("")
+        : `<div class="item-meta">Sin revisiones registradas.</div>`;
+
+      return `
+        <div class="grid-3">
+          <section class="card">
+            <div class="section-title">Controles periódicos</div>
+            <div class="list-stack">${periodicHtml}</div>
+          </section>
+
+          <section class="card">
+            <div class="section-title">Hitos de desarrollo psicomotor</div>
+            <div class="list-stack">${milestonesHtml}</div>
+          </section>
+
+          <section class="card">
+            <div class="section-title">Percentiles</div>
+            <form id="percentileForm" style="margin-bottom:10px;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="pctDate">Fecha</label>
+                  <input type="date" id="pctDate" value="${todayISO()}" required />
+                </div>
+                <div class="field">
+                  <label for="pctWeight">Peso (kg)</label>
+                  <input type="number" step="0.01" id="pctWeight" value="${escapeHtml(state.profile.weightKg)}" />
+                </div>
+                <div class="field">
+                  <label for="pctHeight">Talla (cm)</label>
+                  <input type="number" step="0.1" id="pctHeight" value="${escapeHtml(state.profile.heightCm)}" />
+                </div>
+                <div class="field">
+                  <label for="pctHead">PC (cm)</label>
+                  <input type="number" step="0.1" id="pctHead" value="${escapeHtml(state.profile.headCircumferenceCm)}" />
+                </div>
+                <div class="field">
+                  <label for="pctPWeight">P. Peso</label>
+                  <input type="text" id="pctPWeight" placeholder="Ej. P50" />
+                </div>
+                <div class="field">
+                  <label for="pctPHeight">P. Talla</label>
+                  <input type="text" id="pctPHeight" placeholder="Ej. P50" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Añadir percentil</button>
+            </form>
+            <div class="list-stack">${percentilesHtml}</div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="section-title">Revisiones y desarrollo</div>
+          <form id="reviewForm" style="margin-bottom:12px;">
+            <div class="form-row">
+              <div class="field">
+                <label for="revDate">Fecha</label>
+                <input type="date" id="revDate" value="${todayISO()}" required />
+              </div>
+              <div class="field">
+                <label for="revTitle">Revisión / observación</label>
+                <input type="text" id="revTitle" required placeholder="Ej. Revisión 6 meses" />
+              </div>
+              <div class="field">
+                <label for="revNotes">Notas</label>
+                <input type="text" id="revNotes" placeholder="Detalles, vacunas, evolución..." />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Guardar revisión</button>
+          </form>
+          <div class="list-stack">${reviewsHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderVacunasTab() {
+      const rows = state.vaccines
+        .map((v) => `
+          <div class="item-box">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(v.name)} <span class="badge">${escapeHtml(v.dueAge || "")}</span></div>
+              <div class="item-meta">
+                ${v.dateApplied ? `Aplicada: ${escapeHtml(v.dateApplied)}` : "Pendiente"}
+                ${v.lot ? ` · Lote: ${escapeHtml(v.lot)}` : ""}
+                ${v.notes ? ` · ${escapeHtml(v.notes)}` : ""}
+              </div>
+            </div>
+            <div class="actions-inline">
+              <button type="button" class="btn btn-sm" data-toggle-vaccine="${v.id}">${v.dateApplied ? "Marcar pendiente" : "Aplicada hoy"}</button>
+              <button type="button" class="btn btn-danger btn-sm" data-del-vaccine="${v.id}">Eliminar</button>
+            </div>
+          </div>
+        `)
+        .join("");
+
+      return `
+        <section class="card">
+          <div class="section-title">Vacunas</div>
+          <form id="vaccineForm" style="margin-bottom:14px;">
+            <div class="form-row">
+              <div class="field">
+                <label for="vacName">Vacuna</label>
+                <input type="text" id="vacName" required placeholder="Nombre de la vacuna" />
+              </div>
+              <div class="field">
+                <label for="vacAge">Edad prevista</label>
+                <input type="text" id="vacAge" placeholder="Ej. 4 meses" />
+              </div>
+              <div class="field">
+                <label for="vacDate">Fecha aplicada</label>
+                <input type="date" id="vacDate" />
+              </div>
+              <div class="field">
+                <label for="vacLot">Lote</label>
+                <input type="text" id="vacLot" placeholder="Opcional" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Añadir vacuna</button>
+          </form>
+          <div class="list-stack">${rows}</div>
+        </section>
+      `;
+    }
+
+    function renderMedicamentosTab() {
+      const medOptions = state.medCatalog
+        .map((m) => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`)
+        .join("");
+
+      const catalogRecHtml = state.medCatalog
+        .map((m) => {
+          const rec = formatRecommendedDose(m, state.profile.weightKg);
+          const lastInfo = getLastDoseInfo(m.name);
+          return `
+            <div class="item-box">
+              <div class="item-main">
+                <div class="item-title">${escapeHtml(m.name)}</div>
+                <div class="rec-box">
+                  <div class="rec-label">${escapeHtml(rec.summary)}</div>
+                  <div class="item-meta">${escapeHtml(rec.detail)}</div>
+                  ${lastInfo ? `<div class="item-meta" style="margin-top:4px;font-weight:600;">${escapeHtml(lastInfo.lastText)}</div>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const medLogsHtml = state.medLogs.length
+        ? state.medLogs
+            .map((l) => `
+              <div class="item-box">
+                <div class="item-main">
+                  <div class="item-title">${escapeHtml(l.medName)} · ${escapeHtml(l.dose || "")}</div>
+                  <div class="item-meta">${escapeHtml(l.date)} ${escapeHtml(l.time || "")}${l.intervalHours ? ` · Cada ${escapeHtml(l.intervalHours)} h` : ""}${l.reason ? ` · ${escapeHtml(l.reason)}` : ""}</div>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" data-del-medlog="${l.id}">Eliminar</button>
+              </div>
+            `)
+            .join("")
+        : `<div class="item-meta">Sin tomas registradas.</div>`;
+
+      const illnessesHtml = state.illnesses.length
+        ? state.illnesses
+            .map((ill) => `
+              <div class="item-box">
+                <div class="item-main">
+                  <div class="item-title">${escapeHtml(ill.name)} (${escapeHtml(ill.date)}${ill.endDate ? ` a ${escapeHtml(ill.endDate)}` : ""})</div>
+                  ${ill.symptoms ? `<div class="item-notes">${escapeHtml(ill.symptoms)}</div>` : ""}
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" data-del-illness="${ill.id}">Eliminar</button>
+              </div>
+            `)
+            .join("")
+        : `<div class="item-meta">Sin episodios registrados.</div>`;
+
+      return `
+        <div class="grid-2">
+          <section class="card">
+            <div class="section-title">Registro de medicación</div>
+            <form id="medLogForm" style="margin-bottom:12px;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="medLogSelect">Medicamento del catálogo</label>
+                  <select id="medLogSelect">
+                    <option value="">Personalizado...</option>
+                    ${medOptions}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="medLogName">Nombre del fármaco</label>
+                  <input type="text" id="medLogName" required placeholder="Ej. Paracetamol" />
+                </div>
+                <div class="field">
+                  <label for="medLogDose">Dosis administrada</label>
+                  <input type="text" id="medLogDose" required placeholder="Ej. 4,2 ml" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="medLogDate">Fecha</label>
+                  <input type="date" id="medLogDate" value="${todayISO()}" required />
+                </div>
+                <div class="field">
+                  <label for="medLogTime">Hora</label>
+                  <input type="time" id="medLogTime" value="${nowTimeHM()}" required />
+                </div>
+                <div class="field">
+                  <label for="medLogInterval">Intervalo (horas)</label>
+                  <input type="number" id="medLogInterval" min="0" max="48" step="1" value="6" />
+                </div>
+                <div class="field">
+                  <label for="medLogReason">Motivo</label>
+                  <input type="text" id="medLogReason" placeholder="Ej. Fiebre" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Registrar toma</button>
+            </form>
+            <div class="list-stack">${medLogsHtml}</div>
+          </section>
+
+          <section class="card">
+            <div class="section-title">Enfermedades y síntomas</div>
+            <form id="illnessForm" style="margin-bottom:12px;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="illName">Episodio / cuadro</label>
+                  <input type="text" id="illName" required placeholder="Ej. Cuadro febril" />
+                </div>
+                <div class="field">
+                  <label for="illStart">Inicio</label>
+                  <input type="date" id="illStart" value="${todayISO()}" required />
+                </div>
+                <div class="field">
+                  <label for="illEnd">Fin</label>
+                  <input type="date" id="illEnd" />
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="illSymptoms">Síntomas y evolución</label>
+                <input type="text" id="illSymptoms" placeholder="Temperatura máxima, evolución..." />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Añadir episodio</button>
+            </form>
+            <div class="list-stack">${illnessesHtml}</div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="section-title">Referencia de dosis recomendada según peso</div>
+          <div class="list-stack">${catalogRecHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderGuiaTab() {
+      const weightKg = Number(state.profile.weightKg) || 0;
+      const catalogHtml = state.medCatalog
+        .map((m) => {
+          const rec = formatRecommendedDose(m, weightKg);
+          return `
+            <div class="item-box">
+              <div class="item-main">
+                <div class="item-title">${escapeHtml(m.name)}</div>
+                <div class="rec-box">
+                  <div class="rec-label">${escapeHtml(rec.summary)}</div>
+                  <div class="item-meta">${escapeHtml(rec.detail)}</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" data-del-medcat="${m.id}">Eliminar</button>
+            </div>
+          `;
+        })
+        .join("");
+
+      const foodHtml = state.foodGuide
+        .map((f) => `
+          <div class="item-box">
+            <div class="item-main">
+              <div class="item-title"><span class="badge">${escapeHtml(f.ageRange)}</span></div>
+              <div class="item-notes">${escapeHtml(f.food)}</div>
+              ${f.notes ? `<div class="item-meta">${escapeHtml(f.notes)}</div>` : ""}
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" data-del-food="${f.id}">Eliminar</button>
+          </div>
+        `)
+        .join("");
+
+      const notesHtml = state.consultationNotes.length
+        ? state.consultationNotes
+            .map((n) => `
+              <div class="item-box">
+                <div class="item-main">
+                  <div class="item-title">${escapeHtml(n.date)} · ${escapeHtml(n.topic)}</div>
+                  <div class="item-notes">${escapeHtml(n.text)}</div>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" data-del-cnote="${n.id}">Eliminar</button>
+              </div>
+            `)
+            .join("")
+        : `<div class="item-meta">Sin notas de consulta guardadas.</div>`;
+
+      const tipsHtml = state.generalTips
+        .map((t) => `
+          <div class="item-box">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(t.title)}</div>
+              <div class="item-notes">${escapeHtml(t.text)}</div>
+            </div>
+          </div>
+        `)
+        .join("");
+
+      return `
+        <section class="card">
+          <div class="section-title">Catálogo de dosis recomendada según peso</div>
+          <form id="medCatalogForm" style="margin-bottom:14px;">
+            <div class="form-row">
+              <div class="field">
+                <label for="catMedName">Medicamento</label>
+                <input type="text" id="catMedName" required placeholder="Ej. Paracetamol" />
+              </div>
+              <div class="field">
+                <label for="catMgKgMin">Dosis recomendada mín. (mg/kg)</label>
+                <input type="number" id="catMgKgMin" step="0.5" min="0" required placeholder="10" />
+              </div>
+              <div class="field">
+                <label for="catMgKgMax">Dosis recomendada máx. (mg/kg)</label>
+                <input type="number" id="catMgKgMax" step="0.5" min="0" placeholder="15" />
+              </div>
+              <div class="field">
+                <label for="catMgMl">Concentración (mg/ml)</label>
+                <input type="number" id="catMgMl" step="0.1" min="0.1" required placeholder="20" />
+              </div>
+              <div class="field">
+                <label for="catInterval">Intervalo (horas)</label>
+                <input type="number" id="catInterval" step="1" min="0" max="48" placeholder="6" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Añadir al catálogo</button>
+          </form>
+          <div class="list-stack">${catalogHtml}</div>
+        </section>
+
+        <div class="grid-2">
+          <section class="card">
+            <div class="section-title">Alimentos por meses y años</div>
+            <form id="foodGuideForm" style="margin-bottom:12px;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="foodAge">Etapa / edad</label>
+                  <input type="text" id="foodAge" required placeholder="Ej. 8 meses" />
+                </div>
+                <div class="field">
+                  <label for="foodItems">Alimentos</label>
+                  <input type="text" id="foodItems" required placeholder="Alimentos a introducir" />
+                </div>
+                <div class="field">
+                  <label for="foodNotes">Observaciones</label>
+                  <input type="text" id="foodNotes" placeholder="Textura, preparación..." />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Añadir alimento</button>
+            </form>
+            <div class="list-stack">${foodHtml}</div>
+          </section>
+
+          <section class="card">
+            <div class="section-title">Notas de consulta</div>
+            <form id="consultationNoteForm" style="margin-bottom:12px;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="cnDate">Fecha</label>
+                  <input type="date" id="cnDate" value="${todayISO()}" required />
+                </div>
+                <div class="field">
+                  <label for="cnTopic">Tema</label>
+                  <input type="text" id="cnTopic" required placeholder="Consulta pediátrica" />
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="cnText">Nota</label>
+                <textarea id="cnText" required placeholder="Indicaciones o dudas para la próxima visita..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Guardar nota</button>
+            </form>
+            <div class="list-stack">${notesHtml}</div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="section-title">Consejos generales</div>
+          <div class="list-stack">${tipsHtml}</div>
+        </section>
+      `;
+    }
+
+    function render() {
+      updateHeader();
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      tabButtons.forEach((btn) => {
+        const isActive = !state.ui.calendarOpen && btn.dataset.tab === state.ui.activeTab;
+        btn.classList.toggle("active", isActive);
+      });
+
+      const container = document.getElementById("mainContent");
+      if (state.ui.calendarOpen) {
+        container.innerHTML = renderCalendarView();
+        return;
+      }
+
+      switch (state.ui.activeTab) {
+        case "revisiones":
+          container.innerHTML = renderRevisionesTab();
+          break;
+        case "vacunas":
+          container.innerHTML = renderVacunasTab();
+          break;
+        case "medicamentos":
+          container.innerHTML = renderMedicamentosTab();
+          break;
+        case "guia":
+          container.innerHTML = renderGuiaTab();
+          break;
+        case "perfil":
+        default:
+          container.innerHTML = renderPerfilTab();
+          break;
+      }
+    }
+
+    // Eventos globales
+    document.getElementById("openCalendarBtn").addEventListener("click", () => {
+      state.ui.calendarOpen = !state.ui.calendarOpen;
+      saveState();
+      render();
+    });
+
+    document.querySelector(".tabs-bar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      state.ui.calendarOpen = false;
+      state.ui.activeTab = btn.dataset.tab;
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnToggleFirebaseCfg").addEventListener("click", () => {
+      const card = document.getElementById("firebaseConfigCard");
+      const current = localStorage.getItem(FB_CFG_KEY) || "";
+      document.getElementById("firebaseConfigInput").value = current;
+      card.style.display = card.style.display === "none" ? "block" : "none";
+    });
+
+    document.getElementById("btnSaveFirebaseCfg").addEventListener("click", async () => {
+      const raw = document.getElementById("firebaseConfigInput").value;
+      const statusEl = document.getElementById("firebaseCfgStatus");
+      try {
+        const parsed = parseFirebaseConfig(raw);
+        if (!parsed || !parsed.apiKey || !parsed.projectId) {
+          throw new Error("Faltan apiKey o projectId.");
+        }
+        localStorage.setItem(FB_CFG_KEY, JSON.stringify(parsed, null, 2));
+        await initFirebaseIfConfigured();
+      } catch (err) {
+        statusEl.textContent = `Configuración no válida: ${err.message}`;
+        statusEl.className = "status-msg error";
+      }
+    });
+
+    document.getElementById("btnClearFirebaseCfg").addEventListener("click", () => {
+      localStorage.removeItem(FB_CFG_KEY);
+      fbApp = null;
+      fbAuth = null;
+      fbDb = null;
+      currentUser = null;
+      setSyncBadge("local", "Local");
+      document.getElementById("firebaseConfigInput").value = "";
+      document.getElementById("firebaseCfgStatus").textContent = "Configuración eliminada.";
+      document.getElementById("firebaseCfgStatus").className = "status-msg";
+    });
+
+    document.getElementById("btnLogin").addEventListener("click", async () => {
+      if (!fbAuth) return alert("Configura primero Firebase.");
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      try {
+        await signInWithEmailAndPassword(fbAuth, email, pass);
+      } catch (err) {
+        alert(`Error al iniciar sesión: ${err.message}`);
+      }
+    });
+
+    document.getElementById("btnRegister").addEventListener("click", async () => {
+      if (!fbAuth) return alert("Configura primero Firebase.");
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      try {
+        await createUserWithEmailAndPassword(fbAuth, email, pass);
+      } catch (err) {
+        alert(`Error al crear cuenta: ${err.message}`);
+      }
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      if (!fbAuth) return;
+      await signOut(fbAuth);
+    });
+
+    const mainEl = document.getElementById("mainContent");
+
+    mainEl.addEventListener("click", (e) => {
+      const target = e.target.closest("button");
+      if (!target) return;
+
+      if (target.id === "calPrevMonth") {
+        state.ui.calMonth -= 1;
+        if (state.ui.calMonth < 0) {
+          state.ui.calMonth = 11;
+          state.ui.calYear -= 1;
+        }
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.id === "calNextMonth") {
+        state.ui.calMonth += 1;
+        if (state.ui.calMonth > 11) {
+          state.ui.calMonth = 0;
+          state.ui.calYear += 1;
+        }
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.calDate) {
+        state.ui.selectedDate = target.dataset.calDate;
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.calCat) {
+        state.ui.calModalCategory = target.dataset.calCat;
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.delCalevent) {
+        state.calendarEvents = state.calendarEvents.filter((x) => x.id !== target.dataset.delCalevent);
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.id === "btnExportJson") {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `pediatria-backup-${todayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        return;
+      }
+
+      if (target.dataset.delPercentile) {
+        state.percentiles = state.percentiles.filter((x) => x.id !== target.dataset.delPercentile);
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.delReview) {
+        state.reviews = state.reviews.filter((x) => x.id !== target.dataset.delReview);
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.toggleVaccine) {
+        state.vaccines = state.vaccines.map((v) =>
+          v.id === target.dataset.toggleVaccine
+            ? { ...v, dateApplied: v.dateApplied ? "" : todayISO() }
+            : v
+        );
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.delVaccine) {
+        state.vaccines = state.vaccines.filter((x) => x.id !== target.dataset.delVaccine);
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.delMedlog) {
+        state.medLogs = state.medLogs.filter((x) => x.id !== target.dataset.delMedlog);
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.delIllness) {
+        state.illnesses = state.illnesses.filter((x) => x.id !== target.dataset.delIllness);
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.delMedcat) {
+        state.medCatalog = state.medCatalog.filter((x) => x.id !== target.dataset.delMedcat);
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.delFood) {
+        state.foodGuide = state.foodGuide.filter((x) => x.id !== target.dataset.delFood);
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.delCnote) {
+        state.consultationNotes = state.consultationNotes.filter((x) => x.id !== target.dataset.delCnote);
+        saveState();
+        render();
+      }
+    });
+
+    mainEl.addEventListener("change", (e) => {
+      if (e.target.id === "medLogSelect") {
+        const selectedName = e.target.value;
+        if (selectedName) {
+          const nameInput = document.getElementById("medLogName");
+          const intervalInput = document.getElementById("medLogInterval");
+          if (nameInput) nameInput.value = selectedName;
+          const found = state.medCatalog.find((m) => m.name === selectedName);
+          if (found && intervalInput && found.intervalHours) {
+            intervalInput.value = found.intervalHours;
+          }
+        }
+        return;
+      }
+
+      if (e.target.id === "inputImportJson") {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            const base = createDefaultState();
+            state = {
+              ...base,
+              ...parsed,
+              ui: { ...base.ui, ...(parsed.ui || {}) },
+              profile: { ...base.profile, ...(parsed.profile || {}) }
+            };
+            saveState();
+            render();
+          } catch {
+            alert("Archivo JSON no válido.");
+          }
+        };
+        reader.readAsText(file);
+      }
+    });
+
+    mainEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const form = e.target;
+
+      if (form.id === "profileForm") {
+        state.profile = {
+          name: document.getElementById("profName").value.trim(),
+          birthDate: document.getElementById("profBirth").value,
+          weightKg: Number(document.getElementById("profWeight").value) || 0,
+          heightCm: Number(document.getElementById("profHeight").value) || 0,
+          headCircumferenceCm: Number(document.getElementById("profHead").value) || 0,
+          bloodType: document.getElementById("profBlood").value.trim(),
+          allergies: document.getElementById("profAllergies").value.trim(),
+          pediatrician: document.getElementById("profPediatrician").value.trim(),
+          healthCenter: document.getElementById("profCenter").value.trim(),
+          notes: document.getElementById("profNotes").value.trim()
+        };
+        saveState();
+        render();
+        return;
+      }
+
+      if (form.id === "calQuickAddForm") {
+        const cat = CATEGORY_META[state.ui.calModalCategory] ? state.ui.calModalCategory : "review";
+        const title = document.getElementById("calEventTitle").value.trim();
+        const time = document.getElementById("calEventTime").value;
+        const notes = document.getElementById("calEventNotes").value.trim();
+        const intervalEl = document.getElementById("calEventInterval");
+        const intervalHours = intervalEl ? Number(intervalEl.value) || 0 : 0;
+
+        if (!title) return;
+
+        if (cat === "review") {
+          state.reviews.unshift({ id: `rev-${Date.now()}`, date: state.ui.selectedDate, title, notes });
+        } else if (cat === "illness") {
+          state.illnesses.unshift({ id: `ill-${Date.now()}`, name: title, date: state.ui.selectedDate, endDate: state.ui.selectedDate, symptoms: notes });
+        } else if (cat === "med") {
+          state.medLogs.unshift({
+            id: `ml-${Date.now()}`,
+            medName: title,
+            dose: notes || "Dosis pautada",
+            date: state.ui.selectedDate,
+            time: time || nowTimeHM(),
+            intervalHours,
+            reason: ""
+          });
+        } else if (cat === "vaccine") {
+          state.vaccines.unshift({ id: `vac-${Date.now()}`, name: title, dueAge: "", dateApplied: state.ui.selectedDate, lot: "", notes });
+        } else {
+          state.calendarEvents.unshift({ id: `ev-${Date.now()}`, category: "other", date: state.ui.selectedDate, time, title, notes });
+        }
+
+        saveState();
+        render();
+        return;
+      }
+
+      if (form.id === "percentileForm") {
+        state.percentiles.unshift({
+          id: `pct-${Date.now()}`,
+          date: document.getElementById("pctDate").value,
+          weightKg: document.getElementById("pctWeight").value,
+          heightCm: document.getElementById("pctHeight").value,
+          headCm: document.getElementById("pctHead").value,
+          pWeight: document.getElementById("pctPWeight").value.trim(),
+          pHeight: document.getElementById("pctPHeight").value.trim(),
+          pHead: ""
+        });
+        saveState();
+        render();
+        return;
+      }
+
+      if (form.id === "reviewForm") {
+        state.reviews.unshift({
+          id: `rev-${Date.now()}`,
+          date: document.getElementById("revDate").value,
+          title: document.getElementById("revTitle").value.trim(),
+          notes: document.getElementById("revNotes").value.trim()
+        });
+        saveState();
+        render();
+        return;
+      }
+
+      if (form.id === "vaccineForm") {
+        state.vaccines.unshift({
+          id: `vac-${Date.now()}`,
+          name: document.getElementById("vacName").value.trim(),
+          dueAge: document.getElementById("vacAge").value.trim(),
+          dateApplied: document.getElementById("vacDate").value,
+          lot: document.getElementById("vacLot").value.trim(),
+          notes: ""
+        });
+        saveState();
+        render();
+        return;
+      }
+
+      if (form.id === "medLogForm") {
+        state.medLogs.unshift({
+          id: `ml-${Date.now()}`,
+          medName: document.getElementById("medLogName").value.trim(),
+          dose: document.getElementById("medLogDose").value.trim(),
+          date: document.getElementById("medLogDate").value,
+          time: document.getElementById("medLogTime").value,
+          intervalHours: Number(document.getElementById("medLogInterval").value) || 0,
+          reason: document.getElementById("medLogReason").value.trim()
+        });
+        saveState();
+        render();
+        return;
+      }
+
+      if (form.id === "illnessForm") {
+        state.illnesses.unshift({
+          id: `ill-${Date.now()}`,
+          name: document.getElementById("illName").value.trim(),
+          date: document.getElementById("illStart").value,
+          endDate: document.getElementById("illEnd").value,
+          symptoms: document.getElementById("illSymptoms").value.trim()
+        });
+        saveState();
+        render();
+        return;
+      }
+
+      if (form.id === "medCatalogForm") {
+        const minVal = Number(document.getElementById("catMgKgMin").value) || 0;
+        const maxInput = Number(document.getElementById("catMgKgMax").value);
+        state.medCatalog.unshift({
+          id: `mc-${Date.now()}`,
+          name: document.getElementById("catMedName").value.trim(),
+          mgPerKgMin: minVal,
+          mgPerKgMax: !Number.isNaN(maxInput) && maxInput > 0 ? maxInput : minVal,
+          mgPerMl: Number(document.getElementById("catMgMl").value) || 1,
+          intervalHours: Number(document.getElementById("catInterval").value) || 0
+        });
+        saveState();
+        render();
+        return;
+      }
+
+      if (form.id === "foodGuideForm") {
+        state.foodGuide.unshift({
+          id: `fg-${Date.now()}`,
+          ageRange: document.getElementById("foodAge").value.trim(),
+          food: document.getElementById("foodItems").value.trim(),
+          notes: document.getElementById("foodNotes").value.trim()
+        });
+        saveState();
+        render();
+        return;
+      }
+
+      if (form.id === "consultationNoteForm") {
+        state.consultationNotes.unshift({
+          id: `cn-${Date.now()}`,
+          date: document.getElementById("cnDate").value,
+          topic: document.getElementById("cnTopic").value.trim(),
+          text: document.getElementById("cnText").value.trim()
+        });
+        saveState();
+        render();
+      }
+    });
+
+    render();
+    initFirebaseIfConfigured();
+  </script>
+</body>
+</html>
