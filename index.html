@@ -61,7 +61,7 @@
       max-width: 1120px;
       margin: 0 auto;
       padding: 14px;
-      padding-bottom: 52px;
+      padding-bottom: 56px;
     }
 
     /* Cabecera superior */
@@ -259,7 +259,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
+    }
+
+    .sub-heading {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 14px 0 8px 0;
+      color: var(--text);
     }
 
     .grid-2 {
@@ -317,6 +325,87 @@
       resize: vertical;
     }
 
+    .input-plus-group {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .input-plus-group input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-plus {
+      width: 38px;
+      flex-shrink: 0;
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: var(--radius-sm);
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-plus:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .chip-x {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .chip-x:hover {
+      color: var(--danger);
+    }
+
+    .tmb-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+    }
+
+    .tmb-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
     .btn {
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -359,6 +448,27 @@
     }
 
     .btn-danger:hover {
+      background: #fae0de;
+    }
+
+    .btn-cross {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-cross:hover {
       background: #fae0de;
     }
 
@@ -438,6 +548,40 @@
     .rec-label {
       font-weight: 700;
       color: var(--primary);
+    }
+
+    /* Gráfico de percentiles */
+    .chart-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chart-canvas-wrap {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+    }
+
+    .chart-canvas-wrap canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     /* Calendario */
@@ -595,8 +739,14 @@
       border-color: var(--primary);
     }
 
+    @media (max-width: 900px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 820px) {
-      .grid-2, .grid-3 {
+      .grid-2 {
         grid-template-columns: 1fr;
       }
     }
@@ -604,7 +754,7 @@
     @media (max-width: 540px) {
       .app-shell {
         padding: 10px;
-        padding-bottom: 40px;
+        padding-bottom: 44px;
       }
       .topbar {
         padding: 10px 12px;
@@ -677,9 +827,9 @@
       <button type="button" class="tab-btn active" data-tab="perfil">Perfil</button>
       <button type="button" class="tab-btn" data-tab="vacunas">Vacunas</button>
       <button type="button" class="tab-btn" data-tab="guia">Guía</button>
-      <button type="button" class="tab-btn" data-tab="consejos">Consejos</button>
       <button type="button" class="tab-btn" data-tab="revisiones">Revisión y desarrollo</button>
       <button type="button" class="tab-btn" data-tab="medicamentos">Medicamentos y salud</button>
+      <button type="button" class="tab-btn" data-tab="consejos">Consejos</button>
     </nav>
 
     <main id="mainContent"></main>
@@ -726,6 +876,24 @@
       other:   { label: "Otros",        color: "var(--cat-other)" }
     };
 
+    /* Curvas orientativas por meses de edad (0 a 36 meses) para peso (kg) y talla (cm) */
+    const REF_CURVES = {
+      weight: {
+        unit: "kg",
+        months: [0, 3, 6, 9, 12, 18, 24, 36],
+        p3:  [2.5, 5.0, 6.4, 7.1, 7.7, 8.8, 9.7, 11.3],
+        p50: [3.3, 6.4, 7.9, 8.9, 9.6, 10.9, 12.2, 14.3],
+        p97: [4.3, 8.0, 9.8, 10.9, 11.8, 13.3, 14.8, 17.5]
+      },
+      height: {
+        unit: "cm",
+        months: [0, 3, 6, 9, 12, 18, 24, 36],
+        p3:  [46.1, 57.3, 63.3, 67.7, 71.3, 77.7, 82.5, 89.0],
+        p50: [49.9, 61.4, 67.6, 72.0, 75.7, 82.3, 87.1, 96.1],
+        p97: [53.7, 65.5, 71.9, 76.5, 80.2, 87.2, 92.2, 102.0]
+      }
+    };
+
     function todayISO() {
       const d = new Date();
       const y = d.getFullYear();
@@ -739,6 +907,14 @@
       return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     }
 
+    function splitToList(val) {
+      if (Array.isArray(val)) return val.map((x) => String(x).trim()).filter(Boolean);
+      if (typeof val === "string" && val.trim()) {
+        return val.split(",").map((x) => x.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
     function createDefaultState() {
       const now = new Date();
       return {
@@ -748,7 +924,10 @@
           calYear: now.getFullYear(),
           calMonth: now.getMonth(),
           selectedDate: todayISO(),
-          calModalCategory: "review"
+          calModalCategory: "review",
+          chartMetric: "weight",
+          showDoseGuide: true,
+          editingMedId: null
         },
         profile: {
           name: "",
@@ -758,8 +937,11 @@
           headCircumferenceCm: 43.5,
           bloodType: "",
           allergies: "",
+          allergiesList: [],
           pediatrician: "",
+          pediatriciansList: [],
           healthCenter: "",
+          healthCentersList: [],
           notes: ""
         },
         periodicControls: [
@@ -820,11 +1002,22 @@
     function normalizeState(rawObj) {
       const base = createDefaultState();
       if (!rawObj || typeof rawObj !== "object") return base;
+      const mergedProfile = { ...base.profile, ...(rawObj.profile || {}) };
+      if (!Array.isArray(mergedProfile.allergiesList) || !mergedProfile.allergiesList.length) {
+        mergedProfile.allergiesList = splitToList(mergedProfile.allergies);
+      }
+      if (!Array.isArray(mergedProfile.pediatriciansList) || !mergedProfile.pediatriciansList.length) {
+        mergedProfile.pediatriciansList = splitToList(mergedProfile.pediatrician);
+      }
+      if (!Array.isArray(mergedProfile.healthCentersList) || !mergedProfile.healthCentersList.length) {
+        mergedProfile.healthCentersList = splitToList(mergedProfile.healthCenter);
+      }
+
       const merged = {
         ...base,
         ...rawObj,
         ui: { ...base.ui, ...(rawObj.ui || {}) },
-        profile: { ...base.profile, ...(rawObj.profile || {}) },
+        profile: mergedProfile,
         periodicControls: Array.isArray(rawObj.periodicControls) ? rawObj.periodicControls : base.periodicControls,
         milestones: Array.isArray(rawObj.milestones) ? rawObj.milestones : base.milestones,
         percentiles: Array.isArray(rawObj.percentiles) ? rawObj.percentiles : [],
@@ -937,6 +1130,174 @@
         .replace(/"/g, "&quot;");
     }
 
+    function calcTmbInfo(weightKg, heightCm) {
+      const w = Number(weightKg) || 0;
+      const h = Number(heightCm) || 0;
+      if (w <= 0 || h <= 0) {
+        return { text: "Introduce peso (kg) y talla (cm) para estimar el cálculo de TMB." };
+      }
+      /* Estimación basal pediátrica orientativa basada en peso y talla */
+      const tmb = Math.round(22.7 * w + 495 + 1.8 * h);
+      return {
+        text: `Estimación basal orientativa: ~${tmb} kcal/día (según ${w} kg y ${h} cm).`
+      };
+    }
+
+    function ageInMonths(birthDateStr, targetDateStr) {
+      if (!birthDateStr) return null;
+      const b = new Date(`${birthDateStr}T00:00:00`);
+      const t = new Date(`${targetDateStr || todayISO()}T00:00:00`);
+      if (Number.isNaN(b.getTime()) || Number.isNaN(t.getTime())) return null;
+      const diffDays = (t.getTime() - b.getTime()) / (1000 * 60 * 60 * 24);
+      if (diffDays < 0) return 0;
+      return +(diffDays / 30.4375).toFixed(1);
+    }
+
+    function interpCurve(monthsArr, valsArr, m) {
+      if (m <= monthsArr[0]) return valsArr[0];
+      if (m >= monthsArr[monthsArr.length - 1]) return valsArr[valsArr.length - 1];
+      for (let i = 0; i < monthsArr.length - 1; i++) {
+        const m0 = monthsArr[i];
+        const m1 = monthsArr[i + 1];
+        if (m >= m0 && m <= m1) {
+          const ratio = (m - m0) / (m1 - m0 || 1);
+          return valsArr[i] + ratio * (valsArr[i + 1] - valsArr[i]);
+        }
+      }
+      return valsArr[0];
+    }
+
+    function drawPercentileChart() {
+      const canvas = document.getElementById("percentileChartCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const width = Math.max(280, rect.width || 320);
+      const height = Math.max(180, rect.height || 220);
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.scale(dpr, dpr);
+
+      ctx.clearRect(0, 0, width, height);
+
+      const metric = state.ui.chartMetric === "height" ? "height" : "weight";
+      const curve = REF_CURVES[metric];
+
+      const points = state.percentiles
+        .map((pt) => {
+          const rawVal = metric === "weight" ? Number(pt.weightKg) : Number(pt.heightCm);
+          if (!rawVal || Number.isNaN(rawVal)) return null;
+          const m = ageInMonths(state.profile.birthDate, pt.date);
+          return {
+            month: m !== null ? m : 6,
+            val: rawVal,
+            label: pt.date
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.month - b.month);
+
+      const maxMonth = Math.max(
+        12,
+        ...curve.months.filter((m) => m <= 36),
+        ...points.map((p) => p.month)
+      );
+      const xMax = maxMonth > 24 ? 36 : maxMonth > 12 ? 24 : 12;
+
+      const minCurveVal = Math.min(...curve.p3);
+      const maxCurveVal = Math.max(
+        ...curve.p97.filter((_, idx) => curve.months[idx] <= xMax),
+        ...points.map((p) => p.val)
+      );
+
+      const yMin = Math.max(0, Math.floor((minCurveVal - 1) * 10) / 10);
+      const yMax = Math.ceil((maxCurveVal + 1.5) * 10) / 10;
+
+      const pad = { top: 14, right: 14, bottom: 26, left: 38 };
+      const plotW = Math.max(60, width - pad.left - pad.right);
+      const plotH = Math.max(60, height - pad.top - pad.bottom);
+
+      const toX = (m) => pad.left + (Math.min(Math.max(m, 0), xMax) / xMax) * plotW;
+      const toY = (v) => pad.top + plotH - ((v - yMin) / (yMax - yMin || 1)) * plotH;
+
+      /* Rejilla horizontal y ejes */
+      ctx.strokeStyle = "#e8e0d2";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#6e6559";
+      ctx.font = "11px sans-serif";
+
+      const ticksY = 4;
+      for (let i = 0; i <= ticksY; i++) {
+        const val = yMin + ((yMax - yMin) / ticksY) * i;
+        const y = toY(val);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+        ctx.fillText(val.toFixed(1), 4, y + 4);
+      }
+
+      const stepX = xMax <= 12 ? 3 : 6;
+      for (let m = 0; m <= xMax; m += stepX) {
+        const x = toX(m);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, pad.top + plotH);
+        ctx.stroke();
+        ctx.fillText(`${m}m`, x - 8, height - 8);
+      }
+
+      function strokeCurve(arr, color, dash = []) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        const samples = [];
+        for (let m = 0; m <= xMax; m += 1) {
+          samples.push({ m, v: interpCurve(curve.months, arr, m) });
+        }
+        samples.forEach((s, idx) => {
+          const px = toX(s.m);
+          const py = toY(s.v);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      strokeCurve(curve.p97, "#b8a996", [4, 3]);
+      strokeCurve(curve.p50, "#5b7553", []);
+      strokeCurve(curve.p3, "#b8a996", [4, 3]);
+
+      if (points.length) {
+        ctx.save();
+        ctx.strokeStyle = "#8c5e3c";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        points.forEach((pt, idx) => {
+          const px = toX(pt.month);
+          const py = toY(pt.val);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        points.forEach((pt) => {
+          const px = toX(pt.month);
+          const py = toY(pt.val);
+          ctx.fillStyle = "#8c5e3c";
+          ctx.beginPath();
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+    }
+
     function formatRecommendedDose(med, weightKg) {
       const w = Number(weightKg) || 0;
       const minMg = Number(med.mgPerKgMin) || 0;
@@ -1024,7 +1385,8 @@
                   title: `${m.medName} (pauta cada ${interval} h)`,
                   meta: `${hm}`,
                   source: "medLog",
-                  id: m.id
+                  id: m.id,
+                  derived: true
                 });
               }
             }
@@ -1113,9 +1475,6 @@
         ? dayEvents
             .map((ev) => {
               const meta = CATEGORY_META[ev.category] || CATEGORY_META.other;
-              const delBtn = ev.source === "calEvent"
-                ? `<button type="button" class="btn btn-danger btn-sm" data-del-calevent="${ev.id}">Eliminar</button>`
-                : "";
               return `
                 <div class="item-box">
                   <div class="item-main">
@@ -1125,7 +1484,15 @@
                     </div>
                     ${ev.meta ? `<div class="item-meta">${escapeHtml(ev.meta)}</div>` : ""}
                   </div>
-                  ${delBtn}
+                  <button
+                    type="button"
+                    class="btn-cross"
+                    title="Eliminar"
+                    aria-label="Eliminar"
+                    data-cal-del-source="${escapeHtml(ev.source)}"
+                    data-cal-del-id="${escapeHtml(ev.id)}"
+                    data-cal-date="${escapeHtml(selectedDate)}"
+                  >×</button>
                 </div>
               `;
             })
@@ -1209,11 +1576,32 @@
       `;
     }
 
+    function renderChips(items, listType) {
+      if (!Array.isArray(items) || !items.length) return "";
+      return `
+        <div class="chip-list">
+          ${items.map((txt, idx) => `
+            <span class="chip">
+              ${escapeHtml(txt)}
+              <button type="button" class="chip-x" title="Eliminar" aria-label="Eliminar" data-del-profile-item="${escapeHtml(listType)}" data-item-idx="${idx}">×</button>
+            </span>
+          `).join("")}
+        </div>
+      `;
+    }
+
     function renderPerfilTab() {
       const p = state.profile;
+      const tmbInfo = calcTmbInfo(p.weightKg, p.heightCm);
+
       return `
         <section class="card">
-          <div class="section-title">Perfil</div>
+          <div class="section-title">Datos personales</div>
+          <div class="tmb-box">
+            <div class="tmb-title">Cálculo de TMB</div>
+            <div>${escapeHtml(tmbInfo.text)}</div>
+          </div>
+
           <form id="profileForm">
             <div class="form-row">
               <div class="field">
@@ -1244,16 +1632,30 @@
 
             <div class="form-row">
               <div class="field">
-                <label for="profAllergies">Alergias / intolerancias</label>
-                <input type="text" id="profAllergies" value="${escapeHtml(p.allergies)}" placeholder="Ninguna conocida" />
+                <label for="profAllergies">Alergias e intolerancias</label>
+                <div class="input-plus-group">
+                  <input type="text" id="profAllergies" value="" placeholder="Añadir alergia o intolerancia..." />
+                  <button type="button" class="btn-plus" id="btnAddAllergy" title="Añadir" aria-label="Añadir">+</button>
+                </div>
+                ${renderChips(p.allergiesList, "allergies")}
               </div>
+
               <div class="field">
                 <label for="profPediatrician">Pediatra</label>
-                <input type="text" id="profPediatrician" value="${escapeHtml(p.pediatrician)}" />
+                <div class="input-plus-group">
+                  <input type="text" id="profPediatrician" value="" placeholder="Añadir pediatra..." />
+                  <button type="button" class="btn-plus" id="btnAddPediatrician" title="Añadir" aria-label="Añadir">+</button>
+                </div>
+                ${renderChips(p.pediatriciansList, "pediatrician")}
               </div>
+
               <div class="field">
                 <label for="profCenter">Centro de salud</label>
-                <input type="text" id="profCenter" value="${escapeHtml(p.healthCenter)}" />
+                <div class="input-plus-group">
+                  <input type="text" id="profCenter" value="" placeholder="Añadir centro de salud..." />
+                  <button type="button" class="btn-plus" id="btnAddHealthCenter" title="Añadir" aria-label="Añadir">+</button>
+                </div>
+                ${renderChips(p.healthCentersList, "center")}
               </div>
             </div>
 
@@ -1298,6 +1700,8 @@
         `)
         .join("");
 
+      const chartMetric = state.ui.chartMetric === "height" ? "height" : "weight";
+
       const percentilesHtml = state.percentiles.length
         ? state.percentiles
             .map((pt) => `
@@ -1340,7 +1744,24 @@
 
           <section class="card">
             <div class="section-title">Percentiles</div>
-            <form id="percentileForm" style="margin-bottom:10px;">
+
+            <div class="chart-toolbar">
+              <div class="actions-inline">
+                <button type="button" class="btn btn-sm ${chartMetric === "weight" ? "btn-primary" : ""}" data-chart-metric="weight">Peso (kg)</button>
+                <button type="button" class="btn btn-sm ${chartMetric === "height" ? "btn-primary" : ""}" data-chart-metric="height">Talla (cm)</button>
+              </div>
+            </div>
+
+            <div class="chart-canvas-wrap">
+              <canvas id="percentileChartCanvas"></canvas>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="swatch" style="background:#8c5e3c"></span>Registro del bebé</span>
+                <span class="legend-item"><span class="swatch" style="background:#5b7553"></span>Curva P50 normal</span>
+                <span class="legend-item"><span class="swatch" style="background:#b8a996"></span>Rango P3–P97</span>
+              </div>
+            </div>
+
+            <form id="percentileForm" style="margin-top:10px;margin-bottom:10px;">
               <div class="form-row">
                 <div class="field">
                   <label for="pctDate">Fecha</label>
@@ -1446,28 +1867,82 @@
       `;
     }
 
+    function renderDoseGuideSection() {
+      const weightKg = Number(state.profile.weightKg) || 0;
+      const showGuide = state.ui.showDoseGuide !== false;
+      const editingMed = state.ui.editingMedId
+        ? state.medCatalog.find((m) => m.id === state.ui.editingMedId)
+        : null;
+
+      const catalogHtml = state.medCatalog.length
+        ? state.medCatalog
+            .map((m) => {
+              const rec = formatRecommendedDose(m, weightKg);
+              const lastInfo = getLastDoseInfo(m.name);
+              return `
+                <div class="item-box">
+                  <div class="item-main">
+                    <div class="item-title">${escapeHtml(m.name)}</div>
+                    <div class="rec-box">
+                      <div class="rec-label">${escapeHtml(rec.summary)}</div>
+                      <div class="item-meta">${escapeHtml(rec.detail)}</div>
+                      ${lastInfo ? `<div class="item-meta" style="margin-top:4px;font-weight:600;">${escapeHtml(lastInfo.lastText)}</div>` : ""}
+                    </div>
+                  </div>
+                  <div class="actions-inline">
+                    <button type="button" class="btn btn-sm" data-edit-medcat="${m.id}">Editar</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-del-medcat="${m.id}">Eliminar</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")
+        : `<div class="item-meta">Sin medicamentos configurados en dosis recomendada.</div>`;
+
+      return `
+        <section class="card">
+          <div class="section-title">
+            <span>Dosis recomendada para el peso actual</span>
+            <button type="button" class="btn btn-sm" id="btnToggleDoseGuide">${showGuide ? "Ocultar" : "Mostrar"}</button>
+          </div>
+          ${showGuide ? `
+            <form id="medCatalogForm" style="margin-bottom:14px;">
+              <div class="form-row">
+                <div class="field">
+                  <label for="catMedName">Medicamento</label>
+                  <input type="text" id="catMedName" required value="${escapeHtml(editingMed?.name || "")}" placeholder="Ej. Paracetamol" />
+                </div>
+                <div class="field">
+                  <label for="catMgKgMin">Dosis recomendada mín. (mg/kg)</label>
+                  <input type="number" id="catMgKgMin" step="0.5" min="0" required value="${escapeHtml(editingMed?.mgPerKgMin ?? "")}" placeholder="10" />
+                </div>
+                <div class="field">
+                  <label for="catMgKgMax">Dosis recomendada máx. (mg/kg)</label>
+                  <input type="number" id="catMgKgMax" step="0.5" min="0" value="${escapeHtml(editingMed?.mgPerKgMax ?? "")}" placeholder="15" />
+                </div>
+                <div class="field">
+                  <label for="catMgMl">Concentración (mg/ml)</label>
+                  <input type="number" id="catMgMl" step="0.1" min="0.1" required value="${escapeHtml(editingMed?.mgPerMl ?? "")}" placeholder="20" />
+                </div>
+                <div class="field">
+                  <label for="catInterval">Intervalo (horas)</label>
+                  <input type="number" id="catInterval" step="1" min="0" max="48" value="${escapeHtml(editingMed?.intervalHours ?? "")}" placeholder="6" />
+                </div>
+              </div>
+              <div class="actions-inline">
+                <button type="submit" class="btn btn-primary btn-sm">${editingMed ? "Guardar cambios" : "Añadir medicamento"}</button>
+                ${editingMed ? `<button type="button" class="btn btn-sm" id="btnCancelEditMed">Cancelar</button>` : ""}
+              </div>
+            </form>
+            <div class="list-stack">${catalogHtml}</div>
+          ` : `<div class="item-meta">Sección oculta. Pulsa Mostrar para ver o modificar dosis.</div>`}
+        </section>
+      `;
+    }
+
     function renderMedicamentosTab() {
       const medOptions = state.medCatalog
         .map((m) => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`)
-        .join("");
-
-      const catalogRecHtml = state.medCatalog
-        .map((m) => {
-          const rec = formatRecommendedDose(m, state.profile.weightKg);
-          const lastInfo = getLastDoseInfo(m.name);
-          return `
-            <div class="item-box">
-              <div class="item-main">
-                <div class="item-title">${escapeHtml(m.name)}</div>
-                <div class="rec-box">
-                  <div class="rec-label">${escapeHtml(rec.summary)}</div>
-                  <div class="item-meta">${escapeHtml(rec.detail)}</div>
-                  ${lastInfo ? `<div class="item-meta" style="margin-top:4px;font-weight:600;">${escapeHtml(lastInfo.lastText)}</div>` : ""}
-                </div>
-              </div>
-            </div>
-          `;
-        })
         .join("");
 
       const medLogsHtml = state.medLogs.length
@@ -1570,33 +2045,11 @@
           </section>
         </div>
 
-        <section class="card">
-          <div class="section-title">Dosis recomendada para el peso actual</div>
-          <div class="list-stack">${catalogRecHtml}</div>
-        </section>
+        ${renderDoseGuideSection()}
       `;
     }
 
     function renderGuiaTab() {
-      const weightKg = Number(state.profile.weightKg) || 0;
-      const catalogHtml = state.medCatalog
-        .map((m) => {
-          const rec = formatRecommendedDose(m, weightKg);
-          return `
-            <div class="item-box">
-              <div class="item-main">
-                <div class="item-title">${escapeHtml(m.name)}</div>
-                <div class="rec-box">
-                  <div class="rec-label">${escapeHtml(rec.summary)}</div>
-                  <div class="item-meta">${escapeHtml(rec.detail)}</div>
-                </div>
-              </div>
-              <button type="button" class="btn btn-danger btn-sm" data-del-medcat="${m.id}">Eliminar</button>
-            </div>
-          `;
-        })
-        .join("");
-
       const foodHtml = state.foodGuide
         .map((f) => `
           <div class="item-box">
@@ -1625,36 +2078,6 @@
         : `<div class="item-meta">Sin notas de consulta guardadas.</div>`;
 
       return `
-        <section class="card">
-          <div class="section-title">Dosis recomendada para el peso actual</div>
-          <form id="medCatalogForm" style="margin-bottom:14px;">
-            <div class="form-row">
-              <div class="field">
-                <label for="catMedName">Medicamento</label>
-                <input type="text" id="catMedName" required placeholder="Ej. Paracetamol" />
-              </div>
-              <div class="field">
-                <label for="catMgKgMin">Dosis recomendada mín. (mg/kg)</label>
-                <input type="number" id="catMgKgMin" step="0.5" min="0" required placeholder="10" />
-              </div>
-              <div class="field">
-                <label for="catMgKgMax">Dosis recomendada máx. (mg/kg)</label>
-                <input type="number" id="catMgKgMax" step="0.5" min="0" placeholder="15" />
-              </div>
-              <div class="field">
-                <label for="catMgMl">Concentración (mg/ml)</label>
-                <input type="number" id="catMgMl" step="0.1" min="0.1" required placeholder="20" />
-              </div>
-              <div class="field">
-                <label for="catInterval">Intervalo (horas)</label>
-                <input type="number" id="catInterval" step="1" min="0" max="48" placeholder="6" />
-              </div>
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm">Añadir al catálogo</button>
-          </form>
-          <div class="list-stack">${catalogHtml}</div>
-        </section>
-
         <div class="grid-2">
           <section class="card">
             <div class="section-title">Alimentos por meses y años</div>
@@ -1700,6 +2123,8 @@
             <div class="list-stack">${notesHtml}</div>
           </section>
         </div>
+
+        ${renderDoseGuideSection()}
       `;
     }
 
@@ -1760,14 +2185,15 @@
         case "guia":
           container.innerHTML = renderGuiaTab();
           break;
-        case "consejos":
-          container.innerHTML = renderConsejosTab();
-          break;
         case "revisiones":
           container.innerHTML = renderRevisionesTab();
+          drawPercentileChart();
           break;
         case "medicamentos":
           container.innerHTML = renderMedicamentosTab();
+          break;
+        case "consejos":
+          container.innerHTML = renderConsejosTab();
           break;
         case "perfil":
         default:
@@ -1775,6 +2201,12 @@
           break;
       }
     }
+
+    window.addEventListener("resize", () => {
+      if (!state.ui.calendarOpen && state.ui.activeTab === "revisiones") {
+        drawPercentileChart();
+      }
+    });
 
     document.getElementById("openCalendarBtn").addEventListener("click", () => {
       state.ui.calendarOpen = !state.ui.calendarOpen;
@@ -1787,6 +2219,7 @@
       if (!btn) return;
       state.ui.calendarOpen = false;
       state.ui.activeTab = btn.dataset.tab;
+      state.ui.editingMedId = null;
       saveState();
       render();
     });
@@ -1815,11 +2248,82 @@
       await signOut(auth);
     });
 
+    function addProfileListEntry(inputId, listKey, legacyKey) {
+      const input = document.getElementById(inputId);
+      const val = input ? input.value.trim() : "";
+      if (!val) return;
+      if (!Array.isArray(state.profile[listKey])) state.profile[listKey] = [];
+      state.profile[listKey].push(val);
+      state.profile[legacyKey] = state.profile[listKey].join(", ");
+      saveState();
+      render();
+    }
+
     const mainEl = document.getElementById("mainContent");
 
     mainEl.addEventListener("click", (e) => {
       const target = e.target.closest("button");
       if (!target) return;
+
+      if (target.id === "btnAddAllergy") {
+        addProfileListEntry("profAllergies", "allergiesList", "allergies");
+        return;
+      }
+
+      if (target.id === "btnAddPediatrician") {
+        addProfileListEntry("profPediatrician", "pediatriciansList", "pediatrician");
+        return;
+      }
+
+      if (target.id === "btnAddHealthCenter") {
+        addProfileListEntry("profCenter", "healthCentersList", "healthCenter");
+        return;
+      }
+
+      if (target.dataset.delProfileItem) {
+        const listType = target.dataset.delProfileItem;
+        const idx = Number(target.dataset.itemIdx);
+        if (listType === "allergies" && Array.isArray(state.profile.allergiesList)) {
+          state.profile.allergiesList.splice(idx, 1);
+          state.profile.allergies = state.profile.allergiesList.join(", ");
+        } else if (listType === "pediatrician" && Array.isArray(state.profile.pediatriciansList)) {
+          state.profile.pediatriciansList.splice(idx, 1);
+          state.profile.pediatrician = state.profile.pediatriciansList.join(", ");
+        } else if (listType === "center" && Array.isArray(state.profile.healthCentersList)) {
+          state.profile.healthCentersList.splice(idx, 1);
+          state.profile.healthCenter = state.profile.healthCentersList.join(", ");
+        }
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.chartMetric) {
+        state.ui.chartMetric = target.dataset.chartMetric;
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.id === "btnToggleDoseGuide") {
+        state.ui.showDoseGuide = state.ui.showDoseGuide === false ? true : false;
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.editMedcat) {
+        state.ui.editingMedId = target.dataset.editMedcat;
+        state.ui.showDoseGuide = true;
+        render();
+        return;
+      }
+
+      if (target.id === "btnCancelEditMed") {
+        state.ui.editingMedId = null;
+        render();
+        return;
+      }
 
       if (target.id === "calPrevMonth") {
         state.ui.calMonth -= 1;
@@ -1843,7 +2347,7 @@
         return;
       }
 
-      if (target.dataset.calDate) {
+      if (target.dataset.calDate && !target.dataset.calDelId) {
         state.ui.selectedDate = target.dataset.calDate;
         saveState();
         render();
@@ -1857,8 +2361,37 @@
         return;
       }
 
-      if (target.dataset.delCalevent) {
-        state.calendarEvents = state.calendarEvents.filter((x) => x.id !== target.dataset.delCalevent);
+      if (target.dataset.calDelId) {
+        const src = target.dataset.calDelSource;
+        const id = target.dataset.calDelId;
+        const dateRef = target.dataset.calDate;
+        if (src === "calEvent") {
+          state.calendarEvents = state.calendarEvents.filter((x) => x.id !== id);
+        } else if (src === "review") {
+          state.reviews = state.reviews.filter((x) => x.id !== id);
+        } else if (src === "illness") {
+          state.illnesses = state.illnesses.map((ill) => {
+            if (ill.id !== id) return ill;
+            if (ill.date === ill.endDate || !ill.endDate) return null;
+            if (dateRef === ill.date) {
+              const nextD = new Date(`${ill.date}T00:00:00`);
+              nextD.setDate(nextD.getDate() + 1);
+              return { ...ill, date: nextD.toISOString().slice(0, 10) };
+            }
+            if (dateRef === ill.endDate) {
+              const prevD = new Date(`${ill.endDate}T00:00:00`);
+              prevD.setDate(prevD.getDate() - 1);
+              return { ...ill, endDate: prevD.toISOString().slice(0, 10) };
+            }
+            return null;
+          }).filter(Boolean);
+        } else if (src === "medLog") {
+          state.medLogs = state.medLogs.filter((x) => x.id !== id);
+        } else if (src === "vaccine") {
+          state.vaccines = state.vaccines.map((v) =>
+            v.id === id ? { ...v, dateApplied: "" } : v
+          );
+        }
         saveState();
         render();
         return;
@@ -1922,6 +2455,7 @@
       }
 
       if (target.dataset.delMedcat) {
+        if (state.ui.editingMedId === target.dataset.delMedcat) state.ui.editingMedId = null;
         state.medCatalog = state.medCatalog.filter((x) => x.id !== target.dataset.delMedcat);
         saveState();
         render();
@@ -1987,6 +2521,18 @@
       const form = e.target;
 
       if (form.id === "profileForm") {
+        const allergiesList = [...(state.profile.allergiesList || [])];
+        const pediatriciansList = [...(state.profile.pediatriciansList || [])];
+        const healthCentersList = [...(state.profile.healthCentersList || [])];
+
+        const extraAllergy = document.getElementById("profAllergies")?.value.trim();
+        const extraPed = document.getElementById("profPediatrician")?.value.trim();
+        const extraCenter = document.getElementById("profCenter")?.value.trim();
+
+        if (extraAllergy) allergiesList.push(extraAllergy);
+        if (extraPed) pediatriciansList.push(extraPed);
+        if (extraCenter) healthCentersList.push(extraCenter);
+
         state.profile = {
           name: document.getElementById("profName").value.trim(),
           birthDate: document.getElementById("profBirth").value,
@@ -1994,9 +2540,12 @@
           heightCm: Number(document.getElementById("profHeight").value) || 0,
           headCircumferenceCm: Number(document.getElementById("profHead").value) || 0,
           bloodType: document.getElementById("profBlood").value.trim(),
-          allergies: document.getElementById("profAllergies").value.trim(),
-          pediatrician: document.getElementById("profPediatrician").value.trim(),
-          healthCenter: document.getElementById("profCenter").value.trim(),
+          allergies: allergiesList.join(", "),
+          allergiesList,
+          pediatrician: pediatriciansList.join(", "),
+          pediatriciansList,
+          healthCenter: healthCentersList.join(", "),
+          healthCentersList,
           notes: document.getElementById("profNotes").value.trim()
         };
         saveState();
@@ -2112,14 +2661,22 @@
       if (form.id === "medCatalogForm") {
         const minVal = Number(document.getElementById("catMgKgMin").value) || 0;
         const maxInput = Number(document.getElementById("catMgKgMax").value);
-        state.medCatalog.unshift({
-          id: `mc-${Date.now()}`,
+        const medObj = {
           name: document.getElementById("catMedName").value.trim(),
           mgPerKgMin: minVal,
           mgPerKgMax: !Number.isNaN(maxInput) && maxInput > 0 ? maxInput : minVal,
           mgPerMl: Number(document.getElementById("catMgMl").value) || 1,
           intervalHours: Number(document.getElementById("catInterval").value) || 0
-        });
+        };
+
+        if (state.ui.editingMedId) {
+          state.medCatalog = state.medCatalog.map((m) =>
+            m.id === state.ui.editingMedId ? { ...m, ...medObj } : m
+          );
+          state.ui.editingMedId = null;
+        } else {
+          state.medCatalog.unshift({ id: `mc-${Date.now()}`, ...medObj });
+        }
         saveState();
         render();
         return;
