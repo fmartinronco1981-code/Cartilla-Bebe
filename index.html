@@ -263,13 +263,6 @@
       gap: 8px;
     }
 
-    .sub-heading {
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin: 14px 0 8px 0;
-      color: var(--text);
-    }
-
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -511,6 +504,13 @@
     .item-title {
       font-weight: 700;
       font-size: 0.92rem;
+    }
+
+    .item-active-ingredient {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 2px;
     }
 
     .item-meta {
@@ -876,6 +876,38 @@
       other:   { label: "Otros",        color: "var(--cat-other)" }
     };
 
+    /* Tablas oficiales de posología para interpolación proporcional */
+    const DEFAULT_DALSY_TABLE = [
+      { weight: 5,  age: "de 3 a 6 meses",  doseMinMl: 1.8,  doseMaxMl: 2.4,  maxDailyMlMin: 7.2,  maxDailyMlMax: 7.2,  maxDailyMgMin: 144,  maxDailyMgMax: 144 },
+      { weight: 6,  age: "de 3 a 6 meses",  doseMinMl: 2.0,  doseMaxMl: 3.0,  maxDailyMlMin: 9.0,  maxDailyMlMax: 9.0,  maxDailyMgMin: 180,  maxDailyMgMax: 180 },
+      { weight: 7,  age: "de 3 a 6 meses",  doseMinMl: 2.4,  doseMaxMl: 3.4,  maxDailyMlMin: 10.2, maxDailyMlMax: 10.2, maxDailyMgMin: 204,  maxDailyMgMax: 204 },
+      { weight: 8,  age: "de 6 a 12 meses", doseMinMl: 2.8,  doseMaxMl: 4.0,  maxDailyMlMin: 12.0, maxDailyMlMax: 12.0, maxDailyMgMin: 240,  maxDailyMgMax: 240 },
+      { weight: 9,  age: "de 6 a 12 meses", doseMinMl: 3.0,  doseMaxMl: 4.4,  maxDailyMlMin: 13.2, maxDailyMlMax: 13.2, maxDailyMgMin: 264,  maxDailyMgMax: 264 },
+      { weight: 10, age: "de 12 a 24 meses",doseMinMl: 3.4,  doseMaxMl: 5.0,  maxDailyMlMin: 15.0, maxDailyMlMax: 15.0, maxDailyMgMin: 300,  maxDailyMgMax: 300 },
+      { weight: 12, age: "de 12 a 24 meses",doseMinMl: 4.0,  doseMaxMl: 6.0,  maxDailyMlMin: 18.0, maxDailyMlMax: 18.0, maxDailyMgMin: 360,  maxDailyMgMax: 360 },
+      { weight: 14, age: "de 2 a 3 años",   doseMinMl: 4.8,  doseMaxMl: 7.0,  maxDailyMlMin: 21.0, maxDailyMlMax: 21.0, maxDailyMgMin: 420,  maxDailyMgMax: 420 },
+      { weight: 16, age: "de 4 a 5 años",   doseMinMl: 5.4,  doseMaxMl: 8.0,  maxDailyMlMin: 24.0, maxDailyMlMax: 24.0, maxDailyMgMin: 480,  maxDailyMgMax: 480 },
+      { weight: 18, age: "de 4 a 5 años",   doseMinMl: 6.0,  doseMaxMl: 9.0,  maxDailyMlMin: 27.0, maxDailyMlMax: 27.0, maxDailyMgMin: 540,  maxDailyMgMax: 540 },
+      { weight: 20, age: "de 6 a 9 años",   doseMinMl: 6.8,  doseMaxMl: 10.0, maxDailyMlMin: 30.0, maxDailyMlMax: 30.0, maxDailyMgMin: 600,  maxDailyMgMax: 600 },
+      { weight: 22, age: "de 6 a 9 años",   doseMinMl: 7.4,  doseMaxMl: 11.0, maxDailyMlMin: 33.0, maxDailyMlMax: 33.0, maxDailyMgMin: 660,  maxDailyMgMax: 660 },
+      { weight: 24, age: "de 6 a 9 años",   doseMinMl: 8.0,  doseMaxMl: 12.0, maxDailyMlMin: 36.0, maxDailyMlMax: 36.0, maxDailyMgMin: 720,  maxDailyMgMax: 720 },
+      { weight: 26, age: "de 6 a 9 años",   doseMinMl: 8.8,  doseMaxMl: 13.0, maxDailyMlMin: 39.0, maxDailyMlMax: 39.0, maxDailyMgMin: 780,  maxDailyMgMax: 780 },
+      { weight: 28, age: "de 10 a 12 años", doseMinMl: 9.4,  doseMaxMl: 14.0, maxDailyMlMin: 42.0, maxDailyMlMax: 42.0, maxDailyMgMin: 840,  maxDailyMgMax: 840 },
+      { weight: 30, age: "de 10 a 12 años", doseMinMl: 10.0, doseMaxMl: 15.0, maxDailyMlMin: 45.0, maxDailyMlMax: 45.0, maxDailyMgMin: 900,  maxDailyMgMax: 900 },
+      { weight: 34, age: "de 10 a 12 años", doseMinMl: 11.4, doseMaxMl: 17.0, maxDailyMlMin: 48.0, maxDailyMlMax: 54.0, maxDailyMgMin: 960,  maxDailyMgMax: 1080 },
+      { weight: 38, age: "de 10 a 12 años", doseMinMl: 12.7, doseMaxMl: 19.0, maxDailyMlMin: 54.0, maxDailyMlMax: 60.0, maxDailyMgMin: 1080, maxDailyMgMax: 1200 }
+    ]; //[span_0](start_span)[span_0](end_span)
+
+    const DEFAULT_APIRETAL_TABLE = [
+      { maxWeight: 4,    age: "de 0 a 3 meses",   volMl: 0.6, mg: 60,  drops: 15 },
+      { maxWeight: 8,    age: "de 4 a 11 meses",  volMl: 1.2, mg: 120, drops: 30 },
+      { maxWeight: 10.5, age: "de 12 a 23 meses", volMl: 1.6, mg: 160, drops: 40 },
+      { maxWeight: 13,   age: "de 2 a 3 años",    volMl: 2.0, mg: 200, drops: 50 },
+      { maxWeight: 18.5, age: "de 4 a 5 años",    volMl: 2.8, mg: 280, drops: null },
+      { maxWeight: 24,   age: "de 6 a 8 años",    volMl: 3.6, mg: 360, drops: null },
+      { maxWeight: 32,   age: "de 9 a 10 años",   volMl: 4.8, mg: 480, drops: null }
+    ]; //[span_1](start_span)[span_1](end_span)
+
     /* Curvas orientativas por meses de edad (0 a 36 meses) para peso (kg) y talla (cm) */
     const REF_CURVES = {
       weight: {
@@ -965,22 +997,28 @@
           { id: "vac-4", name: "Hexavalente / Meningococo B (refuerzo)", dueAge: "11 meses", dateApplied: "", lot: "", notes: "" },
           { id: "vac-5", name: "Triple vírica / Varicela (1.ª dosis)", dueAge: "12 meses", dateApplied: "", lot: "", notes: "" }
         ],
+        dalsySchedule: DEFAULT_DALSY_TABLE,
+        apiretalSchedule: DEFAULT_APIRETAL_TABLE,
         medCatalog: [
           {
-            id: "medcat-1",
-            name: "Paracetamol jarabe",
-            mgPerKgMin: 10,
-            mgPerKgMax: 15,
-            mgPerMl: 20,
-            intervalHours: 6
-          },
-          {
-            id: "medcat-2",
-            name: "Ibuprofeno suspensión",
+            id: "medcat-dalsy",
+            name: "Dalsy",
+            activeIngredient: "Ibuprofeno",
+            scheduleType: "dalsy",
             mgPerKgMin: 7,
             mgPerKgMax: 10,
             mgPerMl: 20,
             intervalHours: 8
+          },
+          {
+            id: "medcat-apiretal",
+            name: "Apiretal",
+            activeIngredient: "Paracetamol",
+            scheduleType: "apiretal",
+            mgPerKgMin: 15,
+            mgPerKgMax: 15,
+            mgPerMl: 100,
+            intervalHours: 6
           }
         ],
         medLogs: [],
@@ -1013,6 +1051,26 @@
         mergedProfile.healthCentersList = splitToList(mergedProfile.healthCenter);
       }
 
+      const catalog = Array.isArray(rawObj.medCatalog) && rawObj.medCatalog.length
+        ? rawObj.medCatalog.map((m) => {
+            const lowerName = String(m.name || "").toLowerCase();
+            let activeIngredient = m.activeIngredient || "";
+            let scheduleType = m.scheduleType || "";
+            if (!scheduleType && lowerName.includes("dalsy")) {
+              scheduleType = "dalsy";
+              activeIngredient = activeIngredient || "Ibuprofeno";
+            } else if (!scheduleType && lowerName.includes("apiretal")) {
+              scheduleType = "apiretal";
+              activeIngredient = activeIngredient || "Paracetamol";
+            } else if (!activeIngredient && lowerName.includes("ibuprofeno")) {
+              activeIngredient = "Ibuprofeno";
+            } else if (!activeIngredient && lowerName.includes("paracetamol")) {
+              activeIngredient = "Paracetamol";
+            }
+            return { ...m, activeIngredient, scheduleType };
+          })
+        : base.medCatalog;
+
       const merged = {
         ...base,
         ...rawObj,
@@ -1023,7 +1081,9 @@
         percentiles: Array.isArray(rawObj.percentiles) ? rawObj.percentiles : [],
         reviews: Array.isArray(rawObj.reviews) ? rawObj.reviews : [],
         vaccines: Array.isArray(rawObj.vaccines) ? rawObj.vaccines : base.vaccines,
-        medCatalog: Array.isArray(rawObj.medCatalog) ? rawObj.medCatalog : base.medCatalog,
+        dalsySchedule: Array.isArray(rawObj.dalsySchedule) && rawObj.dalsySchedule.length ? rawObj.dalsySchedule : base.dalsySchedule,
+        apiretalSchedule: Array.isArray(rawObj.apiretalSchedule) && rawObj.apiretalSchedule.length ? rawObj.apiretalSchedule : base.apiretalSchedule,
+        medCatalog: catalog,
         medLogs: Array.isArray(rawObj.medLogs) ? rawObj.medLogs : [],
         illnesses: Array.isArray(rawObj.illnesses) ? rawObj.illnesses : [],
         calendarEvents: Array.isArray(rawObj.calendarEvents) ? rawObj.calendarEvents : [],
@@ -1136,7 +1196,6 @@
       if (w <= 0 || h <= 0) {
         return { text: "Introduce peso (kg) y talla (cm) para estimar el cálculo de TMB." };
       }
-      /* Estimación basal pediátrica orientativa basada en peso y talla */
       const tmb = Math.round(22.7 * w + 495 + 1.8 * h);
       return {
         text: `Estimación basal orientativa: ~${tmb} kcal/día (según ${w} kg y ${h} cm).`
@@ -1222,7 +1281,6 @@
       const toX = (m) => pad.left + (Math.min(Math.max(m, 0), xMax) / xMax) * plotW;
       const toY = (v) => pad.top + plotH - ((v - yMin) / (yMax - yMin || 1)) * plotH;
 
-      /* Rejilla horizontal y ejes */
       ctx.strokeStyle = "#e8e0d2";
       ctx.lineWidth = 1;
       ctx.fillStyle = "#6e6559";
@@ -1255,16 +1313,13 @@
         ctx.lineWidth = 1.6;
         ctx.setLineDash(dash);
         ctx.beginPath();
-        const samples = [];
         for (let m = 0; m <= xMax; m += 1) {
-          samples.push({ m, v: interpCurve(curve.months, arr, m) });
-        }
-        samples.forEach((s, idx) => {
-          const px = toX(s.m);
-          const py = toY(s.v);
-          if (idx === 0) ctx.moveTo(px, py);
+          const v = interpCurve(curve.months, arr, m);
+          const px = toX(m);
+          const py = toY(v);
+          if (m === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
-        });
+        }
         ctx.stroke();
         ctx.restore();
       }
@@ -1298,7 +1353,144 @@
       }
     }
 
+    function interpProp(x0, y0, x1, y1, x) {
+      if (x1 === x0) return y0;
+      const t = (x - x0) / (x1 - x0);
+      return y0 + t * (y1 - y0);
+    }
+
+    function calcDalsyInterpolated(weightKg, tableRows) {
+      const rows = [...(tableRows || DEFAULT_DALSY_TABLE)].sort((a, b) => a.weight - b.weight);
+      const w = Number(weightKg) || 0;
+      if (!rows.length || w <= 0) {
+        return {
+          summary: `Dosis recomendada para peso (${w || 0} kg): indica un peso válido en Perfil`,
+          detail: "Tabla oficial Dalsy (20 mg/mL) · Pauta x3 tomas diarias"
+        };
+      }
+
+      let minMl, maxMl, maxDayMlMin, maxDayMlMax, maxDayMgMin, maxDayMgMax, ageRef;
+
+      if (w <= rows[0].weight) {
+        const factor = w / rows[0].weight;
+        const r = rows[0];
+        minMl = r.doseMinMl * factor;
+        maxMl = r.doseMaxMl * factor;
+        maxDayMlMin = r.maxDailyMlMin * factor;
+        maxDayMlMax = r.maxDailyMlMax * factor;
+        maxDayMgMin = r.maxDailyMgMin * factor;
+        maxDayMgMax = r.maxDailyMgMax * factor;
+        ageRef = r.age;
+      } else if (w >= rows[rows.length - 1].weight) {
+        const last = rows[rows.length - 1];
+        minMl = last.doseMinMl;
+        maxMl = last.doseMaxMl;
+        maxDayMlMin = last.maxDailyMlMin;
+        maxDayMlMax = last.maxDailyMlMax;
+        maxDayMgMin = last.maxDailyMgMin;
+        maxDayMgMax = last.maxDailyMgMax;
+        ageRef = last.age;
+      } else {
+        let idx = 0;
+        for (let i = 0; i < rows.length - 1; i++) {
+          if (w >= rows[i].weight && w <= rows[i + 1].weight) {
+            idx = i;
+            break;
+          }
+        }
+        const r0 = rows[idx];
+        const r1 = rows[idx + 1];
+        minMl = interpProp(r0.weight, r0.doseMinMl, r1.weight, r1.doseMinMl, w);
+        maxMl = interpProp(r0.weight, r0.doseMaxMl, r1.weight, r1.doseMaxMl, w);
+        maxDayMlMin = interpProp(r0.weight, r0.maxDailyMlMin, r1.weight, r1.maxDailyMlMin, w);
+        maxDayMlMax = interpProp(r0.weight, r0.maxDailyMlMax, r1.weight, r1.maxDailyMlMax, w);
+        maxDayMgMin = interpProp(r0.weight, r0.maxDailyMgMin, r1.weight, r1.maxDailyMgMin, w);
+        maxDayMgMax = interpProp(r0.weight, r0.maxDailyMgMax, r1.weight, r1.maxDailyMgMax, w);
+        ageRef = r0.age === r1.age ? r0.age : `${r0.age} / ${r1.age}`;
+      }
+
+      const dMin = +(minMl).toFixed(1);
+      const dMax = +(maxMl).toFixed(1);
+      const tomaTxt = dMin === dMax ? `${dMin} mL` : `${dMin} hasta ${dMax} mL`;
+
+      const maxMl1 = +(maxDayMlMin).toFixed(1);
+      const maxMl2 = +(maxDayMlMax).toFixed(1);
+      const maxMg1 = Math.round(maxDayMgMin);
+      const maxMg2 = Math.round(maxDayMgMax);
+
+      const maxMlTxt = maxMl1 === maxMl2 ? `${maxMl1} mL` : `${maxMl1}–${maxMl2} mL`;
+      const maxMgTxt = maxMg1 === maxMg2 ? `${maxMg1} mg` : `${maxMg1}–${maxMg2} mg`;
+
+      return {
+        summary: `Toma individual (x3): ${tomaTxt} · Peso: ${w} kg`,
+        detail: `Máx. 24 h: ${maxMlTxt} (${maxMgTxt}) · Edad orientativa: ${ageRef}`
+      };
+    }
+
+    function calcApiretalInterpolated(weightKg, tableRows) {
+      const rows = [...(tableRows || DEFAULT_APIRETAL_TABLE)].sort((a, b) => a.maxWeight - b.maxWeight);
+      const w = Number(weightKg) || 0;
+      if (!rows.length || w <= 0) {
+        return {
+          summary: `Dosis recomendada para peso (${w || 0} kg): indica un peso válido en Perfil`,
+          detail: "Tabla oficial Apiretal · 15 mg/kg cada 6 horas"
+        };
+      }
+
+      let volVal, mgVal, dropsVal, ageRef;
+
+      if (w <= rows[0].maxWeight) {
+        const factor = w / rows[0].maxWeight;
+        const r = rows[0];
+        volVal = r.volMl * factor;
+        mgVal = r.mg * factor;
+        dropsVal = r.drops !== null && r.drops !== undefined ? r.drops * factor : null;
+        ageRef = r.age;
+      } else if (w >= rows[rows.length - 1].maxWeight) {
+        const last = rows[rows.length - 1];
+        volVal = last.volMl;
+        mgVal = last.mg;
+        dropsVal = last.drops !== null && last.drops !== undefined ? last.drops : null;
+        ageRef = last.age;
+      } else {
+        let idx = 0;
+        for (let i = 0; i < rows.length - 1; i++) {
+          if (w > rows[i].maxWeight && w <= rows[i + 1].maxWeight) {
+            idx = i;
+            break;
+          }
+        }
+        const r0 = rows[idx];
+        const r1 = rows[idx + 1];
+        volVal = interpProp(r0.maxWeight, r0.volMl, r1.maxWeight, r1.volMl, w);
+        mgVal = interpProp(r0.maxWeight, r0.mg, r1.maxWeight, r1.mg, w);
+        if (r0.drops !== null && r0.drops !== undefined && r1.drops !== null && r1.drops !== undefined) {
+          dropsVal = interpProp(r0.maxWeight, r0.drops, r1.maxWeight, r1.drops, w);
+        } else {
+          dropsVal = null;
+        }
+        ageRef = r0.age === r1.age ? r0.age : `${r0.age} / ${r1.age}`;
+      }
+
+      const volTxt = `${(+(volVal).toFixed(1))} mL`;
+      const mgTxt = `${Math.round(mgVal)} mg`;
+      const dropsTxt = dropsVal !== null ? ` (${Math.round(dropsVal)} gotas)` : "";
+
+      return {
+        summary: `Dosis (15 mg/kg cada 6 h): ${volTxt}${dropsTxt} · ${mgTxt} · Peso: ${w} kg`,
+        detail: `Edad orientativa: ${ageRef} · Pauta: cada 6 horas`
+      };
+    }
+
     function formatRecommendedDose(med, weightKg) {
+      const lowerName = String(med.name || "").toLowerCase();
+      if (med.scheduleType === "dalsy" || lowerName.includes("dalsy")) {
+        return calcDalsyInterpolated(weightKg, state.dalsySchedule);
+      }
+      if (med.scheduleType === "apiretal" || lowerName.includes("apiretal")) {
+        return calcApiretalInterpolated(weightKg, state.apiretalSchedule);
+      }
+
       const w = Number(weightKg) || 0;
       const minMg = Number(med.mgPerKgMin) || 0;
       const maxMg = Number(med.mgPerKgMax) || minMg;
@@ -1556,7 +1748,7 @@
             <div class="form-row">
               <div class="field">
                 <label for="calEventTitle">Descripción / nombre</label>
-                <input type="text" id="calEventTitle" required placeholder="Ej. Pediatra, Paracetamol, Fiebre, Nota..." />
+                <input type="text" id="calEventTitle" required placeholder="Ej. Pediatra, Dalsy, Apiretal, Fiebre..." />
               </div>
               <div class="field">
                 <label for="calEventTime">Hora</label>
@@ -1879,10 +2071,12 @@
             .map((m) => {
               const rec = formatRecommendedDose(m, weightKg);
               const lastInfo = getLastDoseInfo(m.name);
+              const ingredientTxt = m.activeIngredient ? `<div class="item-active-ingredient">${escapeHtml(m.activeIngredient)}</div>` : "";
               return `
                 <div class="item-box">
                   <div class="item-main">
                     <div class="item-title">${escapeHtml(m.name)}</div>
+                    ${ingredientTxt}
                     <div class="rec-box">
                       <div class="rec-label">${escapeHtml(rec.summary)}</div>
                       <div class="item-meta">${escapeHtml(rec.detail)}</div>
@@ -1910,14 +2104,18 @@
               <div class="form-row">
                 <div class="field">
                   <label for="catMedName">Medicamento</label>
-                  <input type="text" id="catMedName" required value="${escapeHtml(editingMed?.name || "")}" placeholder="Ej. Paracetamol" />
+                  <input type="text" id="catMedName" required value="${escapeHtml(editingMed?.name || "")}" placeholder="Ej. Dalsy o Apiretal" />
                 </div>
                 <div class="field">
-                  <label for="catMgKgMin">Dosis recomendada mín. (mg/kg)</label>
+                  <label for="catActiveIngredient">Principio activo</label>
+                  <input type="text" id="catActiveIngredient" value="${escapeHtml(editingMed?.activeIngredient || "")}" placeholder="Ej. Ibuprofeno / Paracetamol" />
+                </div>
+                <div class="field">
+                  <label for="catMgKgMin">Dosis mín. (mg/kg)</label>
                   <input type="number" id="catMgKgMin" step="0.5" min="0" required value="${escapeHtml(editingMed?.mgPerKgMin ?? "")}" placeholder="10" />
                 </div>
                 <div class="field">
-                  <label for="catMgKgMax">Dosis recomendada máx. (mg/kg)</label>
+                  <label for="catMgKgMax">Dosis máx. (mg/kg)</label>
                   <input type="number" id="catMgKgMax" step="0.5" min="0" value="${escapeHtml(editingMed?.mgPerKgMax ?? "")}" placeholder="15" />
                 </div>
                 <div class="field">
@@ -1988,11 +2186,11 @@
                 </div>
                 <div class="field">
                   <label for="medLogName">Nombre del fármaco</label>
-                  <input type="text" id="medLogName" required placeholder="Ej. Paracetamol" />
+                  <input type="text" id="medLogName" required placeholder="Ej. Dalsy o Apiretal" />
                 </div>
                 <div class="field">
                   <label for="medLogDose">Dosis administrada</label>
-                  <input type="text" id="medLogDose" required placeholder="Ej. 4,2 ml" />
+                  <input type="text" id="medLogDose" required placeholder="Ej. 3,4 mL o 1,6 mL" />
                 </div>
               </div>
               <div class="form-row">
@@ -2661,8 +2859,20 @@
       if (form.id === "medCatalogForm") {
         const minVal = Number(document.getElementById("catMgKgMin").value) || 0;
         const maxInput = Number(document.getElementById("catMgKgMax").value);
+        const nameVal = document.getElementById("catMedName").value.trim();
+        const ingredientVal = document.getElementById("catActiveIngredient").value.trim();
+        const lowerName = nameVal.toLowerCase();
+
+        const scheduleType = lowerName.includes("dalsy")
+          ? "dalsy"
+          : lowerName.includes("apiretal")
+            ? "apiretal"
+            : "";
+
         const medObj = {
-          name: document.getElementById("catMedName").value.trim(),
+          name: nameVal,
+          activeIngredient: ingredientVal || (scheduleType === "dalsy" ? "Ibuprofeno" : scheduleType === "apiretal" ? "Paracetamol" : ""),
+          scheduleType,
           mgPerKgMin: minVal,
           mgPerKgMax: !Number.isNaN(maxInput) && maxInput > 0 ? maxInput : minVal,
           mgPerMl: Number(document.getElementById("catMgMl").value) || 1,
