@@ -6,20 +6,21 @@
   <title>Pediatría — Seguimiento Infantil</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-alt: #eef2f6;
-      --text: #161b22;
-      --muted: #5b6575;
-      --border: #dce2ea;
-      --primary: #1f4e78;
-      --primary-hover: #173d5e;
-      --primary-soft: #e8f0f8;
-      --danger: #b91c1c;
-      --danger-bg: #fef2f2;
-      --danger-border: #fecaca;
-      --warning: #b45309;
-      --success: #15803d;
+      --bg: #f6f2ea;
+      --surface: #fcfaf6;
+      --surface-alt: #f0ebe0;
+      --text: #27221c;
+      --muted: #6e6559;
+      --border: #e3dacb;
+      --primary: #8c5e3c;
+      --primary-hover: #734b2e;
+      --primary-soft: #f3e8dc;
+      --accent: #5b7553;
+      --danger: #b5372d;
+      --danger-bg: #fdf1f0;
+      --danger-border: #f3c6c2;
+      --warning: #b06d1a;
+      --success: #3e6b3b;
 
       /* Colores de calendario */
       --cat-review: #3b82f6;     /* Azul: Revisiones */
@@ -28,9 +29,9 @@
       --cat-vaccine: #22c55e;    /* Verde: Vacunas */
       --cat-other: #eab308;      /* Amarillo: Otros */
 
-      --radius: 12px;
-      --radius-sm: 8px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 16px rgba(68, 51, 31, 0.06);
     }
 
     * {
@@ -60,7 +61,7 @@
       max-width: 1120px;
       margin: 0 auto;
       padding: 14px;
-      padding-bottom: 48px;
+      padding-bottom: 52px;
     }
 
     /* Cabecera superior */
@@ -72,28 +73,23 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px 16px;
+      padding: 13px 16px;
       box-shadow: var(--shadow);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .brand-title {
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: -0.01em;
       margin: 0;
-    }
-
-    .brand-sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 2px;
+      color: var(--text);
     }
 
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
@@ -101,7 +97,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       padding: 6px 10px;
       border-radius: 999px;
@@ -114,7 +110,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #94a3b8;
+      background: #a89f91;
     }
 
     .sync-pill.online .sync-dot {
@@ -126,20 +122,22 @@
     }
 
     .cal-icon-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-alt);
+      color: var(--text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, color 0.15s ease;
     }
 
     .cal-icon-btn:hover {
       background: var(--primary-soft);
       border-color: var(--primary);
+      color: var(--primary);
     }
 
     .cal-icon-btn:active {
@@ -153,11 +151,11 @@
     }
 
     .cal-icon-btn svg {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
     }
 
-    /* Barra de sesión Firebase */
+    /* Barra de acceso cuando no hay sesión iniciada */
     .auth-bar {
       display: flex;
       flex-wrap: wrap;
@@ -181,47 +179,66 @@
     }
 
     .auth-inputs input {
-      padding: 7px 10px;
+      padding: 8px 11px;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       font-size: 0.84rem;
       background: #ffffff;
     }
 
-    /* Navegación de 5 pestañas */
+    /* Barra horizontal deslizable de una sola línea */
     .tabs-bar {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      gap: 8px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 6px;
+      padding: 7px;
       box-shadow: var(--shadow);
       margin-bottom: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .tabs-bar::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
     }
 
     .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 10px 8px;
+      flex: 0 0 auto;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      background: var(--surface-alt);
+      padding: 9px 14px;
       border-radius: var(--radius-sm);
       font-size: 0.85rem;
       font-weight: 600;
       color: var(--muted);
       text-align: center;
-      transition: background 0.15s ease, color 0.15s ease;
-      line-height: 1.25;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .tab-btn:hover {
-      background: var(--surface-alt);
+      background: var(--primary-soft);
       color: var(--text);
+      border-color: var(--border);
     }
 
     .tab-btn.active {
       background: var(--primary);
+      border-color: var(--primary);
       color: #ffffff;
+      box-shadow: 0 2px 8px rgba(140, 94, 60, 0.22);
     }
 
     /* Tarjetas y secciones */
@@ -238,6 +255,7 @@
       font-size: 1rem;
       font-weight: 700;
       margin: 0 0 12px 0;
+      color: var(--text);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -279,7 +297,7 @@
     .field select,
     .field textarea {
       width: 100%;
-      padding: 9px 10px;
+      padding: 9px 11px;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       background: #ffffff;
@@ -301,9 +319,9 @@
 
     .btn {
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-alt);
       color: var(--text);
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: var(--radius-sm);
       font-size: 0.85rem;
       font-weight: 600;
@@ -311,11 +329,16 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
     }
 
     .btn:hover {
-      background: var(--surface-alt);
+      background: var(--primary-soft);
+      border-color: #d2c4b0;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
     }
 
     .btn-primary {
@@ -326,6 +349,7 @@
 
     .btn-primary:hover {
       background: var(--primary-hover);
+      border-color: var(--primary-hover);
     }
 
     .btn-danger {
@@ -335,12 +359,13 @@
     }
 
     .btn-danger:hover {
-      background: #fee2e2;
+      background: #fae0de;
     }
 
     .btn-sm {
-      padding: 5px 9px;
+      padding: 6px 10px;
       font-size: 0.78rem;
+      border-radius: 8px;
     }
 
     .actions-inline {
@@ -360,8 +385,8 @@
     .item-box {
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      background: #fcfcfd;
+      padding: 11px 13px;
+      background: #ffffff;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -406,7 +431,7 @@
       padding: 8px 10px;
       border-radius: var(--radius-sm);
       background: var(--primary-soft);
-      border: 1px solid #c9ddf0;
+      border: 1px solid #e2d2be;
       font-size: 0.84rem;
     }
 
@@ -489,7 +514,7 @@
     }
 
     .cal-day.empty {
-      background: #f8fafc;
+      background: #f9f6f0;
       border-style: dashed;
       cursor: default;
       transform: none;
@@ -500,7 +525,7 @@
     }
 
     .cal-day.selected {
-      outline: 2px solid var(--text);
+      outline: 2px solid var(--primary);
       outline-offset: -2px;
     }
 
@@ -524,7 +549,7 @@
       z-index: 1;
       font-size: 0.84rem;
       font-weight: 700;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(252, 250, 246, 0.9);
       padding: 1px 6px;
       border-radius: 6px;
       align-self: flex-start;
@@ -554,7 +579,7 @@
 
     .cat-tab {
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-alt);
       padding: 6px 11px;
       border-radius: 999px;
       font-size: 0.8rem;
@@ -565,20 +590,14 @@
     }
 
     .cat-tab.active {
-      background: var(--text);
+      background: var(--primary);
       color: #ffffff;
-      border-color: var(--text);
+      border-color: var(--primary);
     }
 
     @media (max-width: 820px) {
       .grid-2, .grid-3 {
         grid-template-columns: 1fr;
-      }
-      .tabs-bar {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .tabs-bar .tab-btn:last-child {
-        grid-column: span 2;
       }
     }
 
@@ -591,7 +610,7 @@
         padding: 10px 12px;
       }
       .brand-title {
-        font-size: 1rem;
+        font-size: 1.02rem;
       }
       .sync-pill span.sync-text {
         display: none;
@@ -619,15 +638,13 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div>
-        <h1 class="brand-title" id="headerChildName">Seguimiento Pediátrico</h1>
-        <div class="brand-sub" id="headerChildMeta">Perfil infantil</div>
-      </div>
+      <h1 class="brand-title" id="headerChildName">Bebé</h1>
       <div class="topbar-actions">
         <div class="sync-pill local" id="syncStatusBadge" title="Estado de sincronización con Realtime Database">
           <span class="sync-dot"></span>
           <span class="sync-text" id="syncStatusText">Local</span>
         </div>
+        <button type="button" class="btn btn-sm" id="btnLogout" style="display:none;">Salir</button>
         <button
           type="button"
           class="cal-icon-btn"
@@ -648,22 +665,21 @@
     </header>
 
     <div class="auth-bar" id="authBar">
-      <div id="authSessionInfo">Inicia sesión para sincronizar con Firebase Realtime Database.</div>
       <div class="auth-inputs" id="authControls">
         <input type="email" id="authEmail" placeholder="Correo electrónico" autocomplete="email" />
         <input type="password" id="authPassword" placeholder="Contraseña" autocomplete="current-password" />
         <button type="button" class="btn btn-primary btn-sm" id="btnLogin">Entrar</button>
         <button type="button" class="btn btn-sm" id="btnRegister">Crear cuenta</button>
-        <button type="button" class="btn btn-sm" id="btnLogout" style="display:none;">Salir</button>
       </div>
     </div>
 
     <nav class="tabs-bar" aria-label="Secciones principales">
       <button type="button" class="tab-btn active" data-tab="perfil">Perfil</button>
-      <button type="button" class="tab-btn" data-tab="revisiones">Revisiones y Desarrollo</button>
       <button type="button" class="tab-btn" data-tab="vacunas">Vacunas</button>
-      <button type="button" class="tab-btn" data-tab="medicamentos">Medicamentos y Salud</button>
-      <button type="button" class="tab-btn" data-tab="guia">Guía y Consejos</button>
+      <button type="button" class="tab-btn" data-tab="guia">Guía</button>
+      <button type="button" class="tab-btn" data-tab="consejos">Consejos</button>
+      <button type="button" class="tab-btn" data-tab="revisiones">Revisión y desarrollo</button>
+      <button type="button" class="tab-btn" data-tab="medicamentos">Medicamentos y salud</button>
     </nav>
 
     <main id="mainContent"></main>
@@ -804,7 +820,7 @@
     function normalizeState(rawObj) {
       const base = createDefaultState();
       if (!rawObj || typeof rawObj !== "object") return base;
-      return {
+      const merged = {
         ...base,
         ...rawObj,
         ui: { ...base.ui, ...(rawObj.ui || {}) },
@@ -822,6 +838,9 @@
         consultationNotes: Array.isArray(rawObj.consultationNotes) ? rawObj.consultationNotes : [],
         generalTips: Array.isArray(rawObj.generalTips) ? rawObj.generalTips : base.generalTips
       };
+      if (merged.ui.activeTab === "revisiones-desarrollo") merged.ui.activeTab = "revisiones";
+      if (merged.ui.activeTab === "medicamentos-salud") merged.ui.activeTab = "medicamentos";
+      return merged;
     }
 
     function loadLocalState() {
@@ -881,19 +900,11 @@
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
-      const infoEl = document.getElementById("authSessionInfo");
-      const btnLogin = document.getElementById("btnLogin");
-      const btnRegister = document.getElementById("btnRegister");
+      const authBar = document.getElementById("authBar");
       const btnLogout = document.getElementById("btnLogout");
-      const emailInput = document.getElementById("authEmail");
-      const passInput = document.getElementById("authPassword");
 
       if (user) {
-        infoEl.textContent = `Sesión iniciada: ${user.email}`;
-        btnLogin.style.display = "none";
-        btnRegister.style.display = "none";
-        emailInput.style.display = "none";
-        passInput.style.display = "none";
+        authBar.style.display = "none";
         btnLogout.style.display = "inline-flex";
         setSyncBadge("online", "Realtime DB");
 
@@ -912,11 +923,7 @@
           setSyncBadge("local", "Error lectura");
         }
       } else {
-        infoEl.textContent = "Inicia sesión para sincronizar con Firebase Realtime Database.";
-        btnLogin.style.display = "inline-flex";
-        btnRegister.style.display = "inline-flex";
-        emailInput.style.display = "inline-block";
-        passInput.style.display = "inline-block";
+        authBar.style.display = "flex";
         btnLogout.style.display = "none";
         setSyncBadge("local", "Local");
       }
@@ -928,35 +935,6 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
-    }
-
-    function calcAgeText(birthDateStr) {
-      if (!birthDateStr) return "Edad sin indicar";
-      const birth = new Date(`${birthDateStr}T00:00:00`);
-      const now = new Date();
-      if (Number.isNaN(birth.getTime()) || birth > now) return "Fecha no válida";
-
-      let years = now.getFullYear() - birth.getFullYear();
-      let months = now.getMonth() - birth.getMonth();
-      let days = now.getDate() - birth.getDate();
-
-      if (days < 0) {
-        months -= 1;
-        const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-        days += prevMonthDays;
-      }
-      if (months < 0) {
-        years -= 1;
-        months += 12;
-      }
-
-      if (years > 0) {
-        return `${years} ${years === 1 ? "año" : "años"}${months > 0 ? ` y ${months} ${months === 1 ? "mes" : "meses"}` : ""}`;
-      }
-      if (months > 0) {
-        return `${months} ${months === 1 ? "mes" : "meses"}${days > 0 ? ` y ${days} d` : ""}`;
-      }
-      return `${days} ${days === 1 ? "día" : "días"}`;
     }
 
     function formatRecommendedDose(med, weightKg) {
@@ -1079,16 +1057,10 @@
 
     function updateHeader() {
       const nameEl = document.getElementById("headerChildName");
-      const metaEl = document.getElementById("headerChildMeta");
       const calBtn = document.getElementById("openCalendarBtn");
 
-      const childName = state.profile.name?.trim() || "Seguimiento Pediátrico";
+      const childName = state.profile.name?.trim() || "Bebé";
       nameEl.textContent = childName;
-
-      const ageStr = calcAgeText(state.profile.birthDate);
-      const weightStr = state.profile.weightKg ? `${state.profile.weightKg} kg` : "Peso sin indicar";
-      metaEl.textContent = `${ageStr} · ${weightStr}`;
-
       calBtn.classList.toggle("active", Boolean(state.ui.calendarOpen));
     }
 
@@ -1241,7 +1213,7 @@
       const p = state.profile;
       return `
         <section class="card">
-          <div class="section-title">Datos del bebé / niño</div>
+          <div class="section-title">Perfil</div>
           <form id="profileForm">
             <div class="form-row">
               <div class="field">
@@ -1402,7 +1374,7 @@
         </div>
 
         <section class="card">
-          <div class="section-title">Revisiones y desarrollo</div>
+          <div class="section-title">Revisión y desarrollo</div>
           <form id="reviewForm" style="margin-bottom:12px;">
             <div class="form-row">
               <div class="field">
@@ -1652,17 +1624,6 @@
             .join("")
         : `<div class="item-meta">Sin notas de consulta guardadas.</div>`;
 
-      const tipsHtml = state.generalTips
-        .map((t) => `
-          <div class="item-box">
-            <div class="item-main">
-              <div class="item-title">${escapeHtml(t.title)}</div>
-              <div class="item-notes">${escapeHtml(t.text)}</div>
-            </div>
-          </div>
-        `)
-        .join("");
-
       return `
         <section class="card">
           <div class="section-title">Dosis recomendada para el peso actual</div>
@@ -1739,9 +1700,40 @@
             <div class="list-stack">${notesHtml}</div>
           </section>
         </div>
+      `;
+    }
 
+    function renderConsejosTab() {
+      const tipsHtml = state.generalTips.length
+        ? state.generalTips
+            .map((t) => `
+              <div class="item-box">
+                <div class="item-main">
+                  <div class="item-title">${escapeHtml(t.title)}</div>
+                  <div class="item-notes">${escapeHtml(t.text)}</div>
+                </div>
+                ${t.custom ? `<button type="button" class="btn btn-danger btn-sm" data-del-tip="${t.id}">Eliminar</button>` : ""}
+              </div>
+            `)
+            .join("")
+        : `<div class="item-meta">Sin consejos registrados.</div>`;
+
+      return `
         <section class="card">
-          <div class="section-title">Consejos generales</div>
+          <div class="section-title">Consejos</div>
+          <form id="tipForm" style="margin-bottom:14px;">
+            <div class="form-row">
+              <div class="field">
+                <label for="tipTitle">Título</label>
+                <input type="text" id="tipTitle" required placeholder="Ej. Descanso y sueño" />
+              </div>
+              <div class="field">
+                <label for="tipText">Detalle</label>
+                <input type="text" id="tipText" required placeholder="Pauta o recordatorio..." />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Añadir consejo</button>
+          </form>
           <div class="list-stack">${tipsHtml}</div>
         </section>
       `;
@@ -1762,17 +1754,20 @@
       }
 
       switch (state.ui.activeTab) {
-        case "revisiones":
-          container.innerHTML = renderRevisionesTab();
-          break;
         case "vacunas":
           container.innerHTML = renderVacunasTab();
           break;
-        case "medicamentos":
-          container.innerHTML = renderMedicamentosTab();
-          break;
         case "guia":
           container.innerHTML = renderGuiaTab();
+          break;
+        case "consejos":
+          container.innerHTML = renderConsejosTab();
+          break;
+        case "revisiones":
+          container.innerHTML = renderRevisionesTab();
+          break;
+        case "medicamentos":
+          container.innerHTML = renderMedicamentosTab();
           break;
         case "perfil":
         default:
@@ -1942,6 +1937,13 @@
 
       if (target.dataset.delCnote) {
         state.consultationNotes = state.consultationNotes.filter((x) => x.id !== target.dataset.delCnote);
+        saveState();
+        render();
+        return;
+      }
+
+      if (target.dataset.delTip) {
+        state.generalTips = state.generalTips.filter((x) => x.id !== target.dataset.delTip);
         saveState();
         render();
       }
@@ -2141,6 +2143,18 @@
           date: document.getElementById("cnDate").value,
           topic: document.getElementById("cnTopic").value.trim(),
           text: document.getElementById("cnText").value.trim()
+        });
+        saveState();
+        render();
+        return;
+      }
+
+      if (form.id === "tipForm") {
+        state.generalTips.unshift({
+          id: `gt-${Date.now()}`,
+          title: document.getElementById("tipTitle").value.trim(),
+          text: document.getElementById("tipText").value.trim(),
+          custom: true
         });
         saveState();
         render();
